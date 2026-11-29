@@ -1,0 +1,2780 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CDC Codessos Sub-9 - Portal Técnico Oficial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+        .sidebar { background-color: #1e293b; border-right: 1px solid #334155; }
+        .card { background-color: #1e293b; border: 1px solid #334155; }
+        .btn-status-p { background-color: #16a34a; color: white; }
+        .btn-status-a { background-color: #dc2626; color: white; }
+        .btn-status-j { background-color: #d97706; color: white; }
+        .btn-status-off { background-color: #334155; color: #94a3b8; }
+        .destaque-codessos { background-color: rgba(16, 185, 129, 0.15) !important; border-left: 4px solid #10b981; }
+        .nav-btn.active { background-color: #334155; border-radius: 0.5rem; color: #f8fafc; }
+
+        .forma-v { background-color: #16a34a; color: white; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 10px; font-weight: bold; }
+        .forma-e { background-color: #d97706; color: white; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 10px; font-weight: bold; }
+        .forma-d { background-color: #dc2626; color: white; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 10px; font-weight: bold; }
+
+        @media print {
+            @page { size: A4; margin: 10mm; }
+            body { background-color: white !important; color: black !important; font-size: 10pt; }
+            .no-print { display: none !important; }
+            .print-container { width: 100% !important; margin: 0 !important; padding: 0 !important; }
+            .card-print { border: 1px solid #cbd5e1 !important; background: white !important; color: black !important; box-shadow: none !important; padding: 15px !important; }
+            .text-emerald-400, .text-blue-400, .text-amber-400, .text-red-400 { color: #0f172a !important; }
+            .bg-slate-800, .bg-slate-700, .bg-slate-900\/30 { background-color: #f8fafc !important; color: black !important; }
+            th { background-color: #e2e8f0 !important; color: black !important; }
+            td { border-bottom: 1px solid #e2e8f0 !important; }
+        }
+    </style>
+    <style>
+        /* Folhas A4 (convocatória e relatório): o que se vê no ecrã é o que se imprime */
+        .folha { background:#fff; color:#0f172a; border-radius:6px; padding:28px 32px; max-width:820px; margin:0 auto; box-shadow:0 10px 30px rgba(0,0,0,.45); font-size:13px; line-height:1.45; }
+        .folha h2 { font-size:20px; font-weight:800; margin:0; text-transform:uppercase; letter-spacing:.2px; }
+        .folha h3 { font-size:12px; font-weight:800; text-transform:uppercase; color:#047857; border-bottom:2px solid #047857; padding-bottom:3px; margin:18px 0 8px; }
+        .folha p { margin:0; }
+        .folha .peq { font-size:11px; color:#475569; }
+        .folha .c { text-align:center; }
+        .f-topo { display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #047857; padding-bottom:12px; gap:12px; }
+        .f-titulo { display:flex; align-items:center; gap:12px; }
+        .f-titulo p { font-size:12px; color:#047857; font-weight:700; }
+        .f-logo { width:60px; height:60px; border-radius:50%; background:#059669; color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; }
+        .f-logo.tem-img { background:transparent; border-radius:0; width:auto; }
+        .f-logo.tem-img img { height:60px; width:auto; max-width:90px; object-fit:contain; }
+        .f-simb { height:52px; min-width:20px; display:flex; align-items:center; justify-content:center; }
+        .f-simb img { height:52px; width:auto; max-width:80px; object-fit:contain; }
+        .f-ph { border:1px dashed #94a3b8; color:#64748b; font-size:9px; text-align:center; padding:5px 7px; border-radius:6px; line-height:1.25; cursor:pointer; }
+        .f-logos-dir { display:flex; align-items:center; gap:10px; }
+        .f-caixa { background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:12px 14px; margin-top:14px; display:grid; grid-template-columns:1fr 1fr; gap:10px 18px; }
+        .f-caixa .rot { font-size:10px; text-transform:uppercase; font-weight:800; color:#64748b; }
+        .f-caixa .val { font-weight:700; font-size:13px; }
+        .f-jogo { font-size:18px; font-weight:800; color:#047857; grid-column:1/-1; }
+        @media (max-width: 767px) {
+            .tab-cartoes, .tab-compacta, .tab-assiduidade { min-width:0 !important; }
+            .tab-cartoes thead { display:none; }
+            .tab-cartoes, .tab-cartoes tbody { display:block; width:100%; }
+            .tab-cartoes tr { display:block; background:#1e293b; border:1px solid #334155; border-radius:12px; margin:0 0 10px; padding:6px 12px; }
+            .tab-cartoes tr.destaque-codessos { border-left:4px solid #10b981; }
+            .tab-cartoes td { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:6px 0 !important; border:0 !important; text-align:right !important; }
+            .tab-cartoes td[data-l]::before { content:attr(data-l); color:#94a3b8; font-size:10px; font-weight:700; text-transform:uppercase; flex-shrink:0; text-align:left; }
+            .tab-cartoes td.acoes { justify-content:flex-end; gap:8px; }
+            .tab-cartoes td input[type=text], .tab-cartoes td input[type=date], .tab-cartoes td input[type=datetime-local], .tab-cartoes td select { max-width:64%; min-width:0 !important; }
+            .tab-cartoes td[data-l="Nome"] input { width:100%; }
+            .tab-cartoes td > div { max-width:70%; }
+            .tab-compacta { font-size:11px; }
+            .tab-compacta th, .tab-compacta td { padding:9px 3px !important; text-align:center; }
+            .tab-compacta th:nth-child(2), .tab-compacta td:nth-child(2) { text-align:left; max-width:96px; }
+            .tab-compacta th:first-child, .tab-compacta td:first-child { padding-left:8px !important; text-align:left; }
+            .tab-compacta th:last-child, .tab-compacta td:last-child { display:none; }
+            .tab-assiduidade th:nth-child(2), .tab-assiduidade td:nth-child(2) { display:none; }
+            .tab-assiduidade th, .tab-assiduidade td { padding:10px 8px !important; }
+            .folha { padding:16px !important; }
+            .folha h2 { font-size:15px !important; }
+            .f-topo { flex-wrap:wrap !important; }
+            .f-kpis { grid-template-columns:repeat(2,1fr) !important; }
+            .f-caixa { grid-template-columns:1fr !important; }
+            .f-tab { font-size:10px !important; }
+            .f-tab th { font-size:7.5px !important; padding:5px 3px !important; }
+            .f-tab td { padding:5px 3px !important; }
+        }
+        .live-pulse { display:inline-block; width:8px; height:8px; border-radius:50%; background:#ef4444; animation:lp 1.2s infinite; vertical-align:middle; }
+        .live-pulse-bg { animation:lp 1.2s infinite; }
+        @keyframes lp { 0%,100% { opacity:1; } 50% { opacity:.25; } }
+        .f-lista { margin:4px 0 0; padding-left:18px; font-weight:700; font-size:13px; }
+        .f-lista li { margin:2px 0; }
+        .f-tab { width:100%; border-collapse:collapse; font-size:12px; }
+        .f-tab th { background:#e2e8f0; text-align:left; padding:6px 8px; font-size:10px; text-transform:uppercase; border:1px solid #cbd5e1; }
+        .f-tab td { padding:6px 8px; border:1px solid #cbd5e1; vertical-align:top; }
+        .f-tab th.c, .f-tab td.c { text-align:center; }
+        .f-rodape { margin-top:18px; padding-top:10px; border-top:1px solid #cbd5e1; display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; font-size:12px; }
+        .f-kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:14px; }
+        .f-kpis div { background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:8px; text-align:center; font-size:10px; text-transform:uppercase; color:#64748b; font-weight:700; }
+        .f-kpis span { display:block; font-size:20px; color:#047857; font-weight:800; }
+        .rb { display:inline-block; min-width:20px; text-align:center; border-radius:4px; font-weight:800; font-size:11px; padding:1px 5px; color:#fff; }
+        .rb-v { background:#16a34a; } .rb-e { background:#d97706; } .rb-d { background:#dc2626; } .rb-n { background:#e2e8f0; color:#475569; font-weight:600; }
+        .campo-rel { width:100%; border:1px solid #cbd5e1; border-radius:4px; padding:5px 7px; font-size:12px; background:#fff; color:#0f172a; font-family:inherit; }
+        .print-only { display:none; }
+        @media print {
+            html, body { height:auto !important; overflow:visible !important; }
+            main { overflow:visible !important; padding:0 !important; }
+            .folha { box-shadow:none !important; max-width:none !important; padding:0 !important; border-radius:0 !important; }
+            .print-only { display:block !important; }
+            span.print-only { display:inline !important; }
+            [data-nao-convocado] { display:none !important; }
+            #login-overlay { display:none !important; }
+        }
+    </style>
+</head>
+<body class="flex flex-col md:flex-row h-screen overflow-hidden">
+
+    <!-- LOGIN OVERLAY -->
+    <div id="login-overlay" class="fixed inset-0 bg-slate-950 flex items-center justify-center z-50 p-4">
+        <div id="login-card" style="visibility:hidden" class="card p-6 md:p-8 rounded-2xl w-full max-w-md space-y-6 text-center border-slate-700 shadow-2xl">
+            <div class="flex justify-center items-center space-x-3">
+                <div id="login-logo-container" class="w-12 h-12 bg-emerald-600 rounded-full flex items-center justify-center text-white font-bold text-xl overflow-hidden">CDC</div>
+                <h1 id="login-team-name" class="text-xl md:text-2xl font-bold text-emerald-400">CDC Codessos Sub-9</h1>
+            </div>
+            <p class="text-xs text-slate-400">Portal Técnico Oficial • Inicie Sessão em Tempo Real</p>
+
+            <form onsubmit="fazerLogin(event)" class="space-y-4 text-left">
+                <div>
+                    <label class="text-xs text-slate-400 uppercase font-semibold">Email</label>
+                    <input type="email" id="login-user" required autocomplete="username" placeholder="o.teu@email.com"
+                           class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-white focus:outline-none focus:border-emerald-500 mt-1">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 uppercase font-semibold">Palavra-passe</label>
+                    <input type="password" id="login-pass" required autocomplete="current-password" placeholder="••••••••"
+                           class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-white focus:outline-none focus:border-emerald-500 mt-1">
+                </div>
+                <button type="submit"
+                        class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-lg transition shadow-lg">
+                    Entrar no Portal
+                </button>
+                <p id="login-error" class="text-red-400 text-xs text-center hidden mt-2">Email ou palavra-passe incorretos.</p>
+                <button type="button" onclick="recuperarPalavraPasse()" class="w-full text-xs text-slate-400 hover:text-emerald-400 underline">Esqueci-me da palavra-passe</button>
+            </form>
+            <div class="text-[11px] text-slate-500 border-t border-slate-800 pt-3">Acesso reservado à equipa técnica.</div>
+        </div>
+    </div>
+
+    <!-- HEADER MOBILE -->
+    <header class="md:hidden bg-slate-900 border-b border-slate-700 p-3 flex justify-between items-center z-40 no-print flex-shrink-0">
+        <div class="flex items-center space-x-2">
+            <div id="header-logo-container" class="w-8 h-8 bg-emerald-600 rounded-full flex items-center justify-center text-white font-bold text-xs overflow-hidden">CDC</div>
+            <div>
+                <span id="header-team-name" class="font-bold text-xs text-white block truncate max-w-[140px]">CDC Codessos</span>
+                <span id="header-user-role" class="text-[10px] text-emerald-400 font-semibold uppercase">TREINADOR</span>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2">
+            <button onclick="toggleMobileMenu()"
+                    class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded-lg font-bold flex items-center space-x-1 shadow">
+                <i class="fas fa-bars"></i><span>Menu</span>
+            </button>
+            <button onclick="fazerLogout()"
+                    class="bg-slate-800 text-red-400 text-xs px-2.5 py-1.5 rounded-lg">
+                Sair
+            </button>
+        </div>
+    </header>
+
+    <!-- MENU DROPDOWN MOBILE -->
+    <div id="mobile-dropdown-menu" class="md:hidden fixed inset-x-0 top-[57px] bg-slate-900/95 border-b border-slate-700 p-4 z-40 hidden shadow-2xl no-print max-h-[80vh] overflow-y-auto">
+        <div class="grid grid-cols-1 gap-2 text-xs font-medium">
+            <button onclick="mudarTab('dashboard'); toggleMobileMenu();" class="p-2.5 bg-slate-800 rounded-lg text-left text-white flex items-center"><i class="fas fa-chart-pie mr-2 text-emerald-400"></i>Dashboard</button>
+            <p class="pt-2 text-[10px] uppercase tracking-wider text-slate-500 font-bold">Competição</p>
+            <button onclick="mudarTab('jogos'); toggleMobileMenu();" class="p-2.5 bg-slate-800 rounded-lg text-left text-white flex items-center"><i class="fas fa-calendar-alt mr-2 text-emerald-400"></i>Jogos Oficiais<span data-live-dot="jogos" class="live-pulse-bg hidden ml-auto w-2.5 h-2.5 rounded-full bg-red-500"></span></button>
+            <button onclick="mudarTab('jogos-treino'); toggleMobileMenu();" class="p-2.5 bg-slate-800 rounded-lg text-left text-white flex items-center"><i class="fas fa-gamepad mr-2 text-emerald-400"></i>Jogos de Treino<span data-live-dot="jogos-treino" class="live-pulse-bg hidden ml-auto w-2.5 h-2.5 rounded-full bg-red-500"></span></button>
+            <button onclick="mudarTab('resultados'); toggleMobileMenu();" class="p-2.5 bg-slate-800 rounded-lg text-left text-white flex items-center"><i class="fas fa-list-ol mr-2 text-emerald-400"></i>Resultados & Jornadas</button>
+            <button onclick="mudarTab('classificacao'); toggleMobileMenu();" class="p-2.5 bg-slate-800 rounded-lg text-left text-white flex items-center"><i class="fas fa-table mr-2 text-emerald-400"></i>Classificação</button>
+            <p class="pt-2 text-[10px] uppercase tracking-wider text-slate-500 font-bold">Equipa</p>
+            <button onclick="mudarTab('plantel'); toggleMobileMenu();" class="p-2.5 bg-slate-800 rounded-lg text-left text-white flex items-center"><i class="fas fa-users mr-2 text-emerald-400"></i>Plantel</button>
+            <button onclick="mudarTab('equipa-tecnica'); toggleMobileMenu();" class="p-2.5 bg-slate-800 rounded-lg text-left text-white flex items-center"><i class="fas fa-user-tie mr-2 text-emerald-400"></i>Equipa Técnica</button>
+            <button onclick="mudarTab('aniversarios'); toggleMobileMenu();" class="p-2.5 bg-slate-800 rounded-lg text-left text-white flex items-center"><i class="fas fa-birthday-cake mr-2 text-emerald-400"></i>Aniversários</button>
+            <p class="pt-2 text-[10px] uppercase tracking-wider text-slate-500 font-bold">Preparação</p>
+            <button onclick="mudarTab('convocatorias'); toggleMobileMenu();" class="p-2.5 bg-slate-800 rounded-lg text-left text-white flex items-center"><i class="fas fa-clipboard-list mr-2 text-emerald-400"></i>Convocatórias</button>
+            <button onclick="mudarTab('treinos'); toggleMobileMenu();" class="p-2.5 bg-slate-800 rounded-lg text-left text-white flex items-center"><i class="fas fa-dumbbell mr-2 text-emerald-400"></i>Treinos</button>
+            <p class="pt-2 text-[10px] uppercase tracking-wider text-slate-500 font-bold">Relatórios</p>
+            <button onclick="mudarTab('resumo-semanal'); toggleMobileMenu();" class="p-2.5 bg-slate-800 rounded-lg text-left text-white flex items-center"><i class="fas fa-file-invoice mr-2 text-emerald-400"></i>Resumo Semanal</button>
+            <p class="pt-2 text-[10px] uppercase tracking-wider text-slate-500 font-bold">Administração</p>
+            <button onclick="mudarTab('utilizadores'); toggleMobileMenu();" class="p-2.5 bg-slate-800 rounded-lg text-left text-white flex items-center"><i class="fas fa-user-shield mr-2 text-emerald-400"></i>Utilizadores & Acessos</button>
+            <button onclick="mudarTab('definicoes'); toggleMobileMenu();" class="p-2.5 bg-slate-800 rounded-lg text-left text-white flex items-center"><i class="fas fa-cog mr-2 text-emerald-400"></i>Definições</button>
+        </div>
+    </div>
+
+    <!-- SIDEBAR DESKTOP -->
+    <aside id="main-sidebar" class="sidebar hidden md:flex w-64 flex-shrink-0 flex-col justify-between h-full no-print">
+        <div>
+            <div class="p-5 flex items-center space-x-3 border-b border-slate-700">
+                <div id="sidebar-logo-container" class="w-10 h-10 bg-emerald-600 rounded-full flex items-center justify-center text-white font-bold overflow-hidden">CDC</div>
+                <div class="overflow-hidden">
+                    <h1 id="app-team-name" class="font-bold text-base truncate">CDC Codessos Sub-9</h1>
+                    <p id="sidebar-user-role" class="text-xs text-emerald-400 uppercase tracking-wider font-semibold">TREINADOR</p>
+                </div>
+            </div>
+            <nav id="sidebar-nav" class="p-4 space-y-1 overflow-y-auto max-h-[calc(100vh-140px)] text-sm font-medium">
+                <button onclick="mudarTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 transition"><i class="fas fa-chart-pie w-5"></i><span>Dashboard</span></button>
+                <p class="px-3 pt-4 pb-1 text-[10px] uppercase tracking-wider text-slate-500 font-bold">Competição</p>
+                <button onclick="mudarTab('jogos')" id="nav-jogos" class="nav-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 transition"><i class="fas fa-calendar-alt w-5"></i><span>Jogos Oficiais</span><span data-live-dot="jogos" class="live-pulse-bg hidden ml-auto w-2.5 h-2.5 rounded-full bg-red-500"></span></button>
+                <button onclick="mudarTab('jogos-treino')" id="nav-jogos-treino" class="nav-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 transition"><i class="fas fa-gamepad w-5"></i><span>Jogos de Treino</span><span data-live-dot="jogos-treino" class="live-pulse-bg hidden ml-auto w-2.5 h-2.5 rounded-full bg-red-500"></span></button>
+                <button onclick="mudarTab('resultados')" id="nav-resultados" class="nav-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 transition"><i class="fas fa-list-ol w-5"></i><span>Resultados & Jornadas</span></button>
+                <button onclick="mudarTab('classificacao')" id="nav-classificacao" class="nav-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 transition"><i class="fas fa-table w-5"></i><span>Classificação</span></button>
+                <p class="px-3 pt-4 pb-1 text-[10px] uppercase tracking-wider text-slate-500 font-bold">Equipa</p>
+                <button onclick="mudarTab('plantel')" id="nav-plantel" class="nav-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 transition"><i class="fas fa-users w-5"></i><span>Plantel</span></button>
+                <button onclick="mudarTab('equipa-tecnica')" id="nav-equipa-tecnica" class="nav-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 transition"><i class="fas fa-user-tie w-5"></i><span>Equipa Técnica</span></button>
+                <button onclick="mudarTab('aniversarios')" id="nav-aniversarios" class="nav-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 transition"><i class="fas fa-birthday-cake w-5"></i><span>Aniversários</span></button>
+                <p class="px-3 pt-4 pb-1 text-[10px] uppercase tracking-wider text-slate-500 font-bold">Preparação</p>
+                <button onclick="mudarTab('convocatorias')" id="nav-convocatorias" class="nav-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 transition"><i class="fas fa-clipboard-list w-5"></i><span>Convocatórias</span></button>
+                <button onclick="mudarTab('treinos')" id="nav-treinos" class="nav-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 transition"><i class="fas fa-dumbbell w-5"></i><span>Treinos</span></button>
+                <p class="px-3 pt-4 pb-1 text-[10px] uppercase tracking-wider text-slate-500 font-bold">Relatórios</p>
+                <button onclick="mudarTab('resumo-semanal')" id="nav-resumo-semanal" class="nav-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 transition"><i class="fas fa-file-invoice w-5"></i><span>Resumo Semanal</span></button>
+                <p class="px-3 pt-4 pb-1 text-[10px] uppercase tracking-wider text-slate-500 font-bold">Administração</p>
+                <button onclick="mudarTab('utilizadores')" id="nav-utilizadores" class="nav-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 transition"><i class="fas fa-user-shield w-5"></i><span>Utilizadores & Acessos</span></button>
+                <button onclick="mudarTab('definicoes')" id="nav-definicoes" class="nav-btn w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 transition"><i class="fas fa-cog w-5"></i><span>Definições</span></button>
+            </nav>
+        </div>
+        <div class="p-4 border-t border-slate-700 no-print">
+            <button onclick="fazerLogout()" class="w-full bg-slate-800 hover:bg-red-600/20 text-red-400 py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center space-x-2">
+                <i class="fas fa-sign-out-alt"></i><span>Terminar Sessão</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-8 main-content print-container">
+
+        <!-- 1. DASHBOARD -->
+        <section id="tab-dashboard" class="space-y-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold">Dashboard</h2>
+                    <p class="text-slate-400 text-xs md:text-sm">Resumo executivo da época, métricas e momento de forma.</p>
+                    <p id="msg-aniversario" class="text-xs text-emerald-400 mt-1"></p>
+                </div>
+            </div>
+
+            <!-- FOTO DA EQUIPA -->
+            <div class="card rounded-2xl overflow-hidden shadow-xl border border-slate-700 max-h-56 md:max-h-72 flex justify-center items-center bg-slate-900 relative">
+                <img id="dash-photo" src="https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1200&q=80" class="w-full h-56 md:h-72 object-cover">
+                <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/90 to-transparent p-3 md:p-4 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2">
+                    <div>
+                        <h3 id="dash-photo-team" class="text-lg md:text-xl font-bold text-white">CDC Codessos Sub-9</h3>
+                        <p class="text-xs text-emerald-400">Época 2026 / 2027</p>
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <span class="text-xs text-slate-300 font-bold uppercase mr-1">Forma Recente:</span>
+                        <span id="dash-forma" class="flex items-center space-x-1.5"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JOGO EM DIRETO -->
+            <div id="dash-direto" class="space-y-3"></div>
+
+            <!-- PRÓXIMO JOGO -->
+            <div id="dash-proximo-jogo" class="card p-4 md:p-5 rounded-2xl border-l-4 border-l-emerald-500"></div>
+
+            <!-- Cartões KPI (mantidos) -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                <div onclick="mudarTab('jogos')" title="Abrir Jogos Oficiais" class="card p-4 md:p-5 rounded-xl border-l-4 border-l-emerald-500 flex items-center justify-between cursor-pointer hover:bg-slate-800 transition">
+                    <div>
+                        <p class="text-[10px] md:text-xs text-slate-400 uppercase font-semibold">Jogos Oficiais</p>
+                        <h3 id="stat-total-jogos" class="text-lg md:text-2xl font-bold text-emerald-400 mt-1">0</h3>
+                    </div>
+                    <div class="bg-emerald-500/10 text-emerald-400 p-2 md:p-3 rounded-lg"><i class="fas fa-futbol text-lg md:text-xl"></i></div>
+                </div>
+                <div onclick="mudarTab('jogos')" title="Abrir Jogos Oficiais" class="card p-4 md:p-5 rounded-xl border-l-4 border-l-amber-500 flex items-center justify-between cursor-pointer hover:bg-slate-800 transition">
+                    <div>
+                        <p class="text-[10px] md:text-xs text-slate-400 uppercase font-semibold">Golos (GM / GS)</p>
+                        <h3 id="stat-balanco-golos" class="text-lg md:text-2xl font-bold text-amber-400 mt-1">0 / 0</h3>
+                    </div>
+                    <div class="bg-amber-500/10 text-amber-400 p-2 md:p-3 rounded-lg"><i class="fas fa-exchange-alt text-lg md:text-xl"></i></div>
+                </div>
+                <div onclick="mudarTab('treinos')" title="Abrir Treinos" class="card p-4 md:p-5 rounded-xl border-l-4 border-l-blue-500 flex items-center justify-between cursor-pointer hover:bg-slate-800 transition">
+                    <div>
+                        <p class="text-[10px] md:text-xs text-slate-400 uppercase font-semibold">Taxa Assiduidade</p>
+                        <h3 id="stat-taxa-assiduidade" class="text-lg md:text-2xl font-bold text-blue-400 mt-1">100%</h3>
+                    </div>
+                    <div class="bg-blue-500/10 text-blue-400 p-2 md:p-3 rounded-lg"><i class="fas fa-clipboard-check text-lg md:text-xl"></i></div>
+                </div>
+                <div onclick="mudarTab('plantel')" title="Abrir Plantel" class="card p-4 md:p-5 rounded-xl border-l-4 border-l-red-500 flex items-center justify-between cursor-pointer hover:bg-slate-800 transition">
+                    <div>
+                        <p class="text-[10px] md:text-xs text-slate-400 uppercase font-semibold">Atletas Aptos</p>
+                        <h3 id="stat-atletas-aptos" class="text-lg md:text-2xl font-bold text-red-400 mt-1">9 / 9</h3>
+                    </div>
+                    <div class="bg-red-500/10 text-red-400 p-2 md:p-3 rounded-lg"><i class="fas fa-users text-lg md:text-xl"></i></div>
+                </div>
+            </div>
+
+            <!-- KPI extra (Melhores Marcadores) – mantido -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div onclick="mudarTab('plantel')" title="Abrir Plantel" class="card p-4 md:p-5 rounded-xl space-y-4 cursor-pointer hover:bg-slate-800 transition">
+                    <h3 class="font-bold text-base md:text-lg flex items-center space-x-2"><i class="fas fa-trophy text-amber-400"></i><span>Melhores Marcadores</span></h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="text-xs text-slate-400 border-b border-slate-700 uppercase">
+                                <tr><th class="pb-2">Jogador</th><th class="pb-2 text-center">Escalão</th><th class="pb-2 text-right">Golos</th></tr>
+                            </thead>
+                            <tbody id="lista-marcadores" class="divide-y divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Boletim Clínico – mantido -->
+                <div onclick="mudarTab('plantel')" title="Abrir Plantel" class="card p-4 md:p-5 rounded-xl space-y-4 cursor-pointer hover:bg-slate-800 transition">
+                    <h3 class="font-bold text-base md:text-lg flex items-center space-x-2"><i class="fas fa-notes-medical text-red-400"></i><span>Boletim Clínico / Indisponíveis</span></h3>
+                    <div id="lista-boletim-clinico" class="space-y-2 text-sm text-slate-400">
+                        <p class="text-xs text-emerald-400 flex items-center gap-1"><i class="fas fa-check-circle"></i> Todos os atletas estão operacionais e aptos.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. CLASSIFICAÇÃO – mantido -->
+        <section id="tab-classificacao" class="space-y-6 hidden">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold">Classificação</h2>
+                    <p id="class-subtitulo" class="text-slate-400 text-xs md:text-sm"></p>
+                </div>
+                <div class="flex space-x-2">
+                    <button onclick="adicionarEquipaClassificacao()" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium"><i class="fas fa-plus mr-1"></i>Adicionar Equipa</button>
+                </div>
+            </div>
+            <div class="card rounded-xl overflow-x-auto shadow-lg">
+                <table class="tab-compacta w-full text-left border-collapse text-xs md:text-sm min-w-[700px]">
+                    <thead class="bg-slate-800 text-slate-400 text-xs uppercase">
+                        <tr>
+                            <th class="p-3">Pos</th><th class="p-3">Equipa</th><th class="p-3 text-center">P</th><th class="p-3 text-center">J</th><th class="p-3 text-center">V</th><th class="p-3 text-center">E</th><th class="p-3 text-center">D</th><th class="p-3 text-center">GM</th><th class="p-3 text-center">GS</th><th class="p-3 text-center">DG</th><th class="p-3 text-right"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-classificacao-corpo" class="divide-y divide-slate-700"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 3. RESULTADOS & JORNADAS – mantido -->
+        <section id="tab-resultados" class="space-y-6 hidden">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold">Resultados & Jornadas</h2>
+                    <p class="text-slate-400 text-xs md:text-sm">Escolhe as equipas nas listas e escreve o resultado. A classificação atualiza sozinha.</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button onclick="adicionarResultadoJornada()" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium"><i class="fas fa-plus mr-1"></i>Adicionar Jogo à Jornada</button>
+                    <button onclick="adicionarJornada()" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium"><i class="fas fa-plus mr-1"></i>Adicionar Jornada</button>
+                    <div class="flex items-center gap-1 bg-slate-800 px-2 py-1 rounded-lg border border-slate-700">
+                        <button onclick="mudarJornada(-1)" title="Jornada anterior" class="px-2 text-white hover:text-emerald-400 text-xl leading-none">‹</button>
+                        <select id="sel-jornada" onchange="irParaJornada(this.value)" class="bg-slate-800 text-emerald-400 font-bold text-xs rounded px-1 py-1 focus:outline-none"></select>
+                        <button onclick="mudarJornada(1)" title="Jornada seguinte" class="px-2 text-white hover:text-emerald-400 text-xl leading-none">›</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card rounded-xl overflow-x-auto shadow-lg">
+                <table class="tab-cartoes w-full text-left border-collapse text-xs md:text-sm min-w-[720px]">
+                    <thead class="bg-slate-800 text-slate-400 text-xs uppercase">
+                        <tr>
+                            <th class="p-3 text-center w-28">Data / Hora</th>
+                            <th class="p-3 text-right">Equipa Casa</th>
+                            <th class="p-3 text-center w-28">Resultado</th>
+                            <th class="p-3 text-left">Equipa Fora</th>
+                            <th class="p-3 text-right"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-resultados-corpo" class="divide-y divide-slate-700"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. MATCH CENTER (JOGOS OFICIAIS) – mantido -->
+        <section id="tab-jogos" class="space-y-6 hidden">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold">Jogos Oficiais</h2>
+                    <p class="text-slate-400 text-xs md:text-sm">Agendamento de partidas oficiais do campeonato.</p>
+                </div>
+                <button onclick="abrirModalJogoOficial()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center space-x-1 shadow"><i class="fas fa-plus"></i><span>+ Agendar Jogo Oficial</span></button>
+            </div>
+            <div class="card rounded-xl overflow-x-auto">
+                <table class="tab-cartoes w-full text-left border-collapse text-xs md:text-sm min-w-[900px]">
+                    <thead class="bg-slate-800 text-slate-400 text-xs uppercase">
+                        <tr>
+                            <th class="p-3 md:p-4">Data / Hora</th>
+                            <th class="p-3 md:p-4">Adversário</th>
+                            <th class="p-3 md:p-4 text-center">Local (Casa/Fora)</th>
+                            <th class="p-3 md:p-4 text-center">Jornada</th>
+                            <th class="p-3 md:p-4 text-center">Resultado</th>
+                            <th class="p-3 md:p-4">Marcadores</th>
+                            <th class="p-3 md:p-4 text-right"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-jogos-corpo" class="divide-y divide-slate-700"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 5. JOGOS DE TREINO – mantido -->
+        <section id="tab-jogos-treino" class="space-y-6 hidden">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold">Jogos de Treino & Preparação</h2>
+                    <p class="text-slate-400 text-xs md:text-sm">Crie jogos de preparação (sem resultado inicial) e atualize o placar quando o jogo terminar.</p>
+                </div>
+                <button onclick="abrirModalJogoTreino()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center space-x-1 shadow"><i class="fas fa-plus"></i><span>+ Criar Jogo de Treino</span></button>
+            </div>
+            <div class="card rounded-xl overflow-x-auto">
+                <table class="tab-cartoes w-full text-left border-collapse text-xs md:text-sm min-w-[700px]">
+                    <thead class="bg-slate-800 text-slate-400 text-xs uppercase">
+                        <tr>
+                            <th class="p-3 md:p-4">Data / Hora</th>
+                            <th class="p-3 md:p-4">Adversário</th>
+                            <th class="p-3 md:p-4 text-center">Resultado</th>
+                            <th class="p-3 md:p-4">Marcadores</th>
+                            <th class="p-3 md:p-4 text-right"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-jogos-treino-corpo" class="divide-y divide-slate-700"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 6. CONVOCATÓRIAS – mantido -->
+        <section id="tab-convocatorias" class="space-y-6 hidden">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 no-print">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold">Convocatórias</h2>
+                    <p class="text-slate-400 text-xs md:text-sm">Escolha o jogo pretendido e gere a folha oficial A4.</p>
+                </div>
+                <button id="btn-pdf-convocatoria" onclick="descarregarConvocatoria()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-xs font-bold transition flex items-center space-x-2"><i class="fas fa-file-pdf"></i><span>Descarregar PDF</span></button>
+            </div>
+
+            <div class="card p-4 md:p-6 rounded-xl space-y-4 no-print border border-emerald-500/30">
+                <h3 class="font-bold text-emerald-400 text-sm md:text-base border-b border-slate-700 pb-2">Selecionar Jogo & Configurar Convocatória</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+                    <div>
+                        <label class="text-slate-400 font-semibold uppercase">Escolher Jogo Agendado</label>
+                        <select id="cfg-selecionar-jogo" onchange="selecionarJogoParaConvocatoria()" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white mt-1 font-semibold"></select>
+                    </div>
+                    <div>
+                        <label class="text-slate-400 font-semibold uppercase">Local do Jogo</label>
+                        <select id="cfg-tipojogo" onchange="mudarTipoJogoConvocatoria()" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white mt-1">
+                            <option value="casa">Em casa</option>
+                            <option value="fora">Fora de casa</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-slate-400 font-semibold uppercase">Nosso campo (como aparece no texto)</label>
+                        <input type="text" id="cfg-local-nosso" oninput="atualizarConvocatoriaPDF()" value="campo do Codessos" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white mt-1">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 font-semibold uppercase">Hora de concentração no nosso campo</label>
+                        <input type="time" id="cfg-hora-conc-nosso" oninput="atualizarConvocatoriaPDF()" value="08:30" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white mt-1">
+                    </div>
+                    <div id="bloco-fora-1" class="hidden">
+                        <label class="text-slate-400 font-semibold uppercase">Hora de partida</label>
+                        <input type="time" id="cfg-hora-partida" oninput="atualizarConvocatoriaPDF()" value="08:40" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white mt-1">
+                    </div>
+                    <div id="bloco-fora-2" class="hidden">
+                        <label class="text-slate-400 font-semibold uppercase">Hora de concentração no campo adversário</label>
+                        <input type="time" id="cfg-hora-conc-adv" oninput="atualizarConvocatoriaPDF()" value="09:15" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white mt-1">
+                    </div>
+                    <div id="bloco-fora-3" class="hidden">
+                        <label class="text-slate-400 font-semibold uppercase">Campo adversário (como aparece no texto)</label>
+                        <input type="text" id="cfg-local-adv" oninput="atualizarConvocatoriaPDF()" value="estádio adversário" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white mt-1">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 font-semibold uppercase">Equipamento</label>
+                        <input type="text" id="cfg-equipamento" oninput="atualizarConvocatoriaPDF()" value="Principal (Verde e Branco)" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white mt-1">
+                    </div>
+                    <div class="sm:col-span-2 md:col-span-4">
+                        <label class="text-slate-400 font-semibold uppercase">Observações (aparecem na convocatória)</label>
+                        <textarea id="cfg-observacoes" rows="2" oninput="atualizarConvocatoriaPDF()" onchange="guardarObsConvocatoria()" placeholder="Ex: Trazer caneleiras e cartão de cidadão." class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white mt-1"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div id="folha-convocatoria" class="folha">
+                <div class="f-topo">
+                    <div class="f-titulo">
+                        <div id="pdf-logo-box" class="f-logo">CDC</div>
+                        <div>
+                            <h2 id="pdf-team-name">CDC Codessos Sub-9</h2>
+                            <p>Convocatória Oficial • Época 2026/2027</p>
+                        </div>
+                    </div>
+                    <div class="f-logos-dir">
+                        <div id="pdf-afporto-box" class="f-simb"></div>
+                        <div id="pdf-fpf-box" class="f-simb"></div>
+                    </div>
+                </div>
+
+                <div class="f-caixa">
+                    <div id="pdf-jogo-title" class="f-jogo">Selecione um jogo</div>
+                    <div><div class="rot">Data e hora</div><div class="val" id="pdf-jogo-data">—</div></div>
+                    <div><div class="rot">Jogo</div><div class="val" id="pdf-jogo-local">—</div></div>
+                    <div style="grid-column:1/-1"><div class="rot">Competição</div><div class="val" id="pdf-competicao">—</div></div>
+                    <div style="grid-column:1/-1"><div class="rot">Horários e logística</div><ul class="f-lista" id="pdf-horarios"></ul></div>
+                </div>
+
+                <h3>Atletas convocados</h3>
+                <table class="f-tab">
+                    <thead><tr><th class="c" style="width:48px">Nº</th><th>Nome do jogador</th><th class="c">Escalão</th><th class="c">Posição</th><th class="c no-print">Convocar</th></tr></thead>
+                    <tbody id="pdf-lista-convocados"></tbody>
+                </table>
+
+                <div class="f-rodape">
+                    <div>
+                        <div><strong>Equipamento:</strong> <span id="pdf-equipamento-val">—</span></div>
+                        <div style="margin-top:4px;white-space:pre-wrap"><strong>Observações:</strong> <span id="pdf-observacoes"></span></div>
+                    </div>
+                    <div id="pdf-contacto-tecnico" style="text-align:right"></div>
+                </div>
+                <p class="peq" id="pdf-gerado" style="margin-top:10px"></p>
+            </div>
+        </section>
+
+        <!-- 7. TREINOS – mantido -->
+        <section id="tab-treinos" class="space-y-6 hidden">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold">Treinos & Assiduidade por Data</h2>
+                    <p class="text-slate-400 text-xs md:text-sm">Consulte sessões anteriores ou crie um novo treino.</p>
+                </div>
+                <button onclick="criarNovaSessaoTreino()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center space-x-1 shadow"><i class="fas fa-plus"></i><span>+ Nova Sessão</span></button>
+            </div>
+
+            <div class="card p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-emerald-500/30">
+                <div class="flex items-center space-x-3 w-full sm:w-auto">
+                    <label class="text-xs font-bold text-slate-400 uppercase whitespace-nowrap"><i class="fas fa-calendar mr-1 text-emerald-400"></i>Sessão:</label>
+                    <select id="select-sessao-treino" onchange="carregarTreinoSelecionado()" class="bg-slate-800 border border-slate-700 text-white text-xs rounded-lg p-2 font-semibold flex-1 sm:w-64 focus:outline-none focus:border-emerald-500"></select>
+                </div>
+                <button onclick="eliminarSessaoTreinoAtual()" class="text-red-400 hover:text-red-300 text-xs font-semibold flex items-center gap-1"><i class="fas fa-trash-alt"></i> Eliminar Sessão</button>
+            </div>
+
+            <div class="card rounded-xl overflow-x-auto shadow-lg">
+                <table class="tab-assiduidade w-full text-left border-collapse text-xs md:text-sm min-w-[500px]">
+                    <thead class="bg-slate-800 text-slate-400 text-xs uppercase">
+                        <tr>
+                            <th class="p-3 md:p-4">Atleta</th>
+                            <th class="p-3 md:p-4 text-center">Escalão</th>
+                            <th class="p-3 md:p-4 text-center">Estado de Presença (P / A / J)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-assiduidade" class="divide-y divide-slate-700"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 8. PLANTEL -->
+        <section id="tab-plantel" class="space-y-6 hidden">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold">Gestão de Plantel & Escalões</h2>
+                    <p class="text-slate-400 text-xs md:text-sm">Edite diretamente os dados de qualquer atleta.</p>
+                </div>
+                <button onclick="adicionarAtleta()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center space-x-1 shadow"><i class="fas fa-user-plus"></i><span>+ Adicionar Atleta</span></button>
+            </div>
+
+            <div class="card rounded-xl overflow-x-auto shadow-lg">
+                <table class="tab-cartoes w-full text-left border-collapse text-xs md:text-sm min-w-[700px]">
+                    <thead class="bg-slate-800 text-slate-400 text-xs uppercase">
+                        <tr>
+                            <th class="p-3 w-24"></th>
+                            <th class="p-3">Nome do Atleta</th>
+                            <th class="p-3 text-center">Escalão</th>
+                            <th class="p-3 text-center">Posição</th>
+                            <th class="p-3 text-center">Estado</th>
+                            <th class="p-3 text-center" title="Soma automática dos marcadores dos jogos oficiais">Golos</th>
+                            <th class="p-3 text-center">Data Nasc.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-plantel-corpo" class="divide-y divide-slate-700"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- *** ADIÇÃO: aba Aniversários *** -->
+        <section id="tab-aniversarios" class="space-y-6 hidden">
+            <div>
+                <h2 class="text-xl md:text-2xl font-bold">Aniversários</h2>
+                <p class="text-slate-400 text-xs md:text-sm">Atletas e equipa técnica. É aqui que se define ou altera a data de nascimento.</p>
+            </div>
+            <div class="card p-4 md:p-5 rounded-xl overflow-x-auto">
+                <table class="tab-cartoes w-full text-left border-collapse text-xs md:text-sm min-w-[720px]">
+                    <thead class="bg-slate-800 text-slate-400 text-xs uppercase">
+                        <tr>
+                            <th class="p-3">Nome</th>
+                            <th class="p-3 text-center">Papel</th>
+                            <th class="p-3 text-center">Data de nascimento</th>
+                            <th class="p-3 text-center">Aniversário</th>
+                            <th class="p-3">Quando</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-aniversarios-corpo" class="divide-y divide-slate-700"></tbody>
+                </table>
+            </div>
+        </section>
+        <!-- *** FIM ADIÇÃO *** -->
+
+        <!-- 9. EQUIPA TÉCNICA -->
+        <section id="tab-equipa-tecnica" class="space-y-6 hidden">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold">Equipa Técnica</h2>
+                    <p class="text-slate-400 text-xs md:text-sm">Edite os membros da equipa técnica e respetivos contactos. A data de nascimento altera-se em Aniversários.</p>
+                </div>
+                <button onclick="guardarEquipaTecnicaDireta()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg text-xs font-bold shadow"><i class="fas fa-save mr-1"></i> Guardar Alterações</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 text-xs">
+                <div class="card p-5 rounded-xl border border-slate-700 space-y-2">
+                    <span class="text-emerald-400 font-bold uppercase block text-[10px]">Treinador Principal</span>
+                    <input type="text" id="et-nome-1" placeholder="Nome" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white font-bold">
+                    <input type="text" id="et-cont-1" placeholder="Contacto" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-slate-300">
+                </div>
+                <div class="card p-5 rounded-xl border border-slate-700 space-y-2">
+                    <span class="text-emerald-400 font-bold uppercase block text-[10px]">Treinador Adjunto</span>
+                    <input type="text" id="et-nome-2" placeholder="Nome" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white font-bold">
+                    <input type="text" id="et-cont-2" placeholder="Contacto" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-slate-300">
+                </div>
+                <div class="card p-5 rounded-xl border border-slate-700 space-y-2">
+                    <span class="text-emerald-400 font-bold uppercase block text-[10px]">Coordenador de Formação</span>
+                    <input type="text" id="et-nome-3" placeholder="Nome" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white font-bold">
+                    <input type="text" id="et-cont-3" placeholder="Contacto" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-slate-300">
+                </div>
+                <div class="card p-5 rounded-xl border border-slate-700 space-y-2">
+                    <span class="text-emerald-400 font-bold uppercase block text-[10px]">Diretor de Equipa</span>
+                    <input type="text" id="et-nome-4" placeholder="Nome" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white font-bold">
+                    <input type="text" id="et-cont-4" placeholder="Contacto" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-slate-300">
+                </div>
+            </div>
+        </section>
+
+        <!-- 10. RELATÓRIO SEMANAL (sábado a sábado) -->
+        <section id="tab-resumo-semanal" class="space-y-6 hidden">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 no-print">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold">Resumo Semanal (Sábado a Sábado)</h2>
+                    <p class="text-slate-400 text-xs md:text-sm">Gerado automaticamente com os jogos, treinos e assiduidade da semana.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center space-x-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+                        <button onclick="mudarSemana(-1)" title="Semana anterior" class="px-1 text-white hover:text-emerald-400 text-xl leading-none">‹</button>
+                        <span id="rel-label-semana" class="font-bold text-emerald-400 text-xs px-2"></span>
+                        <button onclick="mudarSemana(1)" title="Semana seguinte" class="px-1 text-white hover:text-emerald-400 text-xl leading-none">›</button>
+                    </div>
+                    <button onclick="mudarSemana(0)" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium">Esta semana</button>
+                    <button id="btn-pdf-relatorio" onclick="descarregarRelatorio()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center space-x-2"><i class="fas fa-file-pdf"></i><span>Descarregar PDF</span></button>
+                </div>
+            </div>
+            <div id="folha-relatorio" class="folha"></div>
+        </section>
+
+        <!-- 11. UTILIZADORES & ACESSOS (login gerido pelo Firebase) -->
+        <section id="tab-utilizadores" class="space-y-6 hidden">
+            <div>
+                <h2 class="text-xl md:text-2xl font-bold">Utilizadores & Acessos</h2>
+                <p class="text-slate-400 text-xs md:text-sm">O login é verificado pelo Firebase Authentication.</p>
+            </div>
+            <div class="card p-5 rounded-xl space-y-4 max-w-2xl text-sm">
+                <p><span class="text-slate-400">Sessão iniciada como:</span> <strong id="conta-email" class="text-emerald-400"></strong></p>
+                <button onclick="alterarPalavraPasse()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-xs font-bold shadow">
+                    <i class="fas fa-key mr-1"></i> Alterar a minha palavra-passe (envia email)
+                </button>
+                <div class="text-xs text-slate-400 border-t border-slate-700 pt-3 space-y-1">
+                    <p><strong class="text-slate-300">Adicionar ou remover acessos:</strong> na consola do Firebase, em Segurança → Authentication → Utilizadores.</p>
+                    <p>Para quem pode ler e escrever dados, ver as regras do Firestore (lista de emails autorizados).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 12. DEFINIÇÕES -->
+        <section id="tab-definicoes" class="space-y-6 hidden">
+            <div>
+                <h2 class="text-xl md:text-2xl font-bold">Definições & Configurações</h2>
+                <p class="text-slate-400 text-xs md:text-sm">Personalize os emblemas e fotografia da equipa. Pode colar um link ou carregar a imagem do computador.</p>
+            </div>
+            <div class="card p-6 rounded-xl space-y-4 max-w-2xl">
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Nome da Equipa</label>
+                    <input type="text" id="input-team-name" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Campeonato</label>
+                    <input type="text" id="input-campeonato" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Link do campeonato (opcional)</label>
+                    <input type="text" id="input-campeonato-url" placeholder="https://www.zerozero.pt/..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Foto da Equipa (Dashboard)</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="input-dash-photo" placeholder="https://..." class="flex-1 min-w-0 bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white text-sm">
+                        <button type="button" onclick="carregarImagemFicheiro('input-dash-photo','foto',1000,'jpeg')" class="bg-slate-700 hover:bg-slate-600 text-white px-3 rounded-lg text-xs font-semibold whitespace-nowrap"><i class="fas fa-upload mr-1"></i>Carregar do computador</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Emblema do Clube</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="input-team-logo" placeholder="https://..." class="flex-1 min-w-0 bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white text-sm">
+                        <button type="button" onclick="carregarImagemFicheiro('input-team-logo','logo',256,'png')" class="bg-slate-700 hover:bg-slate-600 text-white px-3 rounded-lg text-xs font-semibold whitespace-nowrap"><i class="fas fa-upload mr-1"></i>Carregar do computador</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Símbolo da AF Porto</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="input-afporto-logo" placeholder="https://..." class="flex-1 min-w-0 bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white text-sm">
+                        <button type="button" onclick="carregarImagemFicheiro('input-afporto-logo','afporto',256,'png')" class="bg-slate-700 hover:bg-slate-600 text-white px-3 rounded-lg text-xs font-semibold whitespace-nowrap"><i class="fas fa-upload mr-1"></i>Carregar do computador</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Símbolo da Federação (FPF)</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="input-federacao-logo" placeholder="https://..." class="flex-1 min-w-0 bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white text-sm">
+                        <button type="button" onclick="carregarImagemFicheiro('input-federacao-logo','fpf',256,'png')" class="bg-slate-700 hover:bg-slate-600 text-white px-3 rounded-lg text-xs font-semibold whitespace-nowrap"><i class="fas fa-upload mr-1"></i>Carregar do computador</button>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-500">Dica: muitos sites bloqueiam o uso das suas imagens noutros sites. Se um link não aparecer, descarregue a imagem e use "Carregar do computador".</p>
+                <button onclick="guardarDefinicoes()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-lg text-xs font-bold shadow w-full mt-2">
+                    Guardar e Sincronizar Definições
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+// ============================================================
+//  CDC Codessos Sub-9 - Portal Técnico
+//  Login: Firebase Authentication | Dados: Cloud Firestore
+// ============================================================
+const firebaseConfig = {
+    apiKey: "AIzaSyAjuNT2KmxaTIP9RjBfQTDoC7gsOqeRgwI",
+    authDomain: "codessos-sub09.firebaseapp.com",
+    projectId: "codessos-sub09",
+    storageBucket: "codessos-sub09.firebasestorage.app",
+    messagingSenderId: "541598048966",
+    appId: "1:541598048966:web:41bd07f949e17ab93aedc7"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const docRef = db.collection('equipa').doc('dados');
+
+// ------------------------------------------------------------
+//  Utilitários
+// ------------------------------------------------------------
+const p2 = n => String(n).padStart(2, '0');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const ICONE_LIXO = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+const ICONE_FICHA = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8.5" cy="11" r="2.2"/><path d="M5 17c.6-1.9 2-2.8 3.5-2.8S11.400 15.100 12 17"/><path d="M14.500 10h5M14.500 14h4"/></svg>';
+const BTN_LIXO = 'text-red-400 hover:text-white hover:bg-red-600 text-xs px-2 py-1.5 rounded bg-red-900/30 border border-red-500/60';
+const CAMPEONATO_PADRAO = 'AF Porto Jun.F S9 Fut.5 Liga Carlos Alberto';
+const CAMPEONATO_URL = 'https://www.zerozero.pt/edicao/-/227002';
+const setText = (id, t) => { const e = $(id); if (e) e.textContent = t; };
+const urlSegura = u => { const v = String(u || '').trim(); return (/^https?:\/\//i.test(v) || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(v)) ? v : ''; };
+
+function hojeISO() { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; }
+function parseData(s) {
+    if (!s) return null;
+    let t = String(s).replace(' ', 'T');
+    if (t.length === 10) t += 'T00:00';
+    const d = new Date(t);
+    return isNaN(d) ? null : d;
+}
+function fmtData(s) { const d = parseData(s); return d ? `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()}` : '—'; }
+function fmtDataHora(s) {
+    const d = parseData(s);
+    if (!d) return '—';
+    return String(s).length > 10 ? `${fmtData(s)} ${p2(d.getHours())}:${p2(d.getMinutes())}` : fmtData(s);
+}
+function fmtDM(d) { return `${p2(d.getDate())}/${p2(d.getMonth() + 1)}`; }
+function parseRes(r) {
+    const m = String(r || '').match(/^\s*(\d+)\s*[-–:x]\s*(\d+)\s*$/i);
+    return m ? { gm: +m[1], gs: +m[2] } : null;
+}
+function numero(v) { const n = parseInt(v, 10); return isNaN(n) || n < 0 ? 0 : n; }
+
+function toast(msg, tipo = 'ok') {
+    const t = document.createElement('div');
+    t.className = 'fixed bottom-4 right-4 z-[70] px-4 py-2 rounded-lg text-xs font-semibold shadow-xl no-print ' +
+        (tipo === 'erro' ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white');
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), tipo === 'erro' ? 6000 : 2500);
+}
+
+// Janela modal genérica (substitui os prompt())
+function abrirModal({ titulo, campos, textoOk = 'Guardar', onSubmit, onCancel }) {
+    const ov = document.createElement('div');
+    ov.className = 'fixed inset-0 bg-black/70 z-[60] flex items-center justify-center p-4 no-print';
+    const form = document.createElement('form');
+    form.className = 'card rounded-2xl p-5 w-full max-w-md space-y-3 max-h-[90vh] overflow-y-auto';
+    let html = `<h3 class="font-bold text-emerald-400 text-base">${esc(titulo)}</h3>`;
+    campos.forEach(c => {
+        html += `<div><label class="text-xs text-slate-400 uppercase font-semibold">${esc(c.label)}</label>`;
+        const base = 'w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white text-sm mt-1 focus:outline-none focus:border-emerald-500';
+        if (c.tipo === 'select') {
+            html += `<select name="${c.id}" class="${base}">` +
+                c.opcoes.map(o => `<option value="${esc(o)}" ${o === c.valor ? 'selected' : ''}>${esc(o)}</option>`).join('') + '</select>';
+        } else if (c.tipo === 'textarea') {
+            html += `<textarea name="${c.id}" rows="3" class="${base}" placeholder="${esc(c.placeholder || '')}">${esc(c.valor || '')}</textarea>`;
+        } else {
+            html += `<input name="${c.id}" type="${c.tipo || 'text'}" value="${esc(c.valor || '')}" placeholder="${esc(c.placeholder || '')}" ${c.obrigatorio ? 'required' : ''} class="${base}">`;
+        }
+        html += '</div>';
+    });
+    html += `<div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-cancelar class="px-3 py-2 rounded-lg text-xs bg-slate-700 text-white">Cancelar</button>
+        <button type="submit" class="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">${esc(textoOk)}</button></div>`;
+    form.innerHTML = html;
+    ov.appendChild(form);
+    document.body.appendChild(ov);
+    const fechar = () => ov.remove();
+    form.querySelector('[data-cancelar]').onclick = () => { fechar(); if (onCancel) onCancel(); };
+    form.onsubmit = e => {
+        e.preventDefault();
+        const v = {};
+        campos.forEach(c => { v[c.id] = (form.elements[c.id].value || '').trim(); });
+        fechar();
+        onSubmit(v);
+    };
+    const primeiro = form.querySelector('input,select,textarea');
+    if (primeiro) primeiro.focus();
+}
+
+// ------------------------------------------------------------
+//  Estado (partilhado via Firestore)
+// ------------------------------------------------------------
+function estadoPadrao() {
+    const nomes = [['Duarte', 'Médio', 3], ['Afonso', 'Avançado', 2], ['Bernardo', 'Defesa', 1], ['Gonçalo', 'Guarda-Redes', 0],
+        ['Tomás', 'Médio', 1], ['Lourenço', 'Defesa', 0], ['David', 'Avançado', 2], ['Rui', 'Médio', 0], ['Diego', 'Defesa', 0]];
+    return {
+        atletas: nomes.map(([nome, posicao, golos]) => ({ id: uid(), nome, escalao: 'Sub-9', posicao, estado: 'Disponível', golosAjuste: 0, notas: '', dataNasc: '' })),
+        jogosOficiais: [],
+        jogosTreino: [],
+        classificacao: [],
+        resultadosJornadas: {},
+        sessoesTreino: {},
+        notasSemanais: {},
+        numJornadas: 26,
+        convObs: 'Trazer caneleiras e cartão de cidadão.',
+        equipaTecnica: [
+            { nome: 'João Pedrosa', contacto: '+351 912 345 678', dataNasc: '' },
+            { nome: 'Adjunto Técnico', contacto: '+351 919 876 543', dataNasc: '' },
+            { nome: 'Coordenador de Formação', contacto: '', dataNasc: '' },
+            { nome: 'Diretor de Equipa', contacto: '', dataNasc: '' }
+        ],
+        definicoes: {
+            nome: 'CDC Codessos Sub-9',
+            foto: 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1200&q=80',
+            logo: '', afporto: '', fpf: '', campeonato: CAMPEONATO_PADRAO, campeonatoUrl: CAMPEONATO_URL
+        }
+    };
+}
+let estado = estadoPadrao();
+let jornadaAtual = 1;
+let dataTreinoAtual = null;
+let convExcluidos = new Set();
+let adiarTimer = null;
+let semanaOffset = 0;
+let defImgs = { foto: '', logo: '', afporto: '', fpf: '' };
+
+let unsubscribe = null;
+
+function guardar(campo) {
+    const payload = { [campo]: estado[campo] };
+    docRef.update(payload)
+        .catch(e => (e.code === 'not-found' ? docRef.set(payload, { merge: true }) : Promise.reject(e)))
+        .catch(e => {
+            console.error(e);
+            toast(e.code === 'permission-denied'
+                ? 'Sem permissão para guardar. Verifica as regras do Firestore.'
+                : 'Não foi possível guardar. Verifica a ligação à internet.', 'erro');
+        });
+}
+
+function iniciarDados() {
+    if (unsubscribe) return;
+    unsubscribe = docRef.onSnapshot(snap => {
+        if (snap.metadata.hasPendingWrites) return; // eco das nossas próprias alterações
+        if (!snap.exists) {
+            estado = estadoPadrao();
+            docRef.set(estado).catch(e => console.error(e));
+            renderTudo(null, true);
+            return;
+        }
+        const d = snap.data();
+        const padrao = estadoPadrao();
+        Object.keys(padrao).forEach(k => { estado[k] = d[k] !== undefined ? d[k] : padrao[k]; });
+        renderTudo();
+    }, err => {
+        console.error(err);
+        toast(err.code === 'permission-denied'
+            ? 'Sem permissão para ler os dados. Confirma as regras do Firestore e o email com que entraste.'
+            : 'Erro ao ligar à base de dados.', 'erro');
+    });
+}
+function pararDados() { if (unsubscribe) { unsubscribe(); unsubscribe = null; } }
+
+// ------------------------------------------------------------
+//  Autenticação (Firebase Authentication)
+// ------------------------------------------------------------
+auth.onAuthStateChanged(user => {
+    const card = $('login-card');
+    if (card) card.style.visibility = 'visible';
+    if (user) {
+        $('login-overlay').classList.add('hidden');
+        setText('header-user-role', 'TREINADOR');
+        setText('sidebar-user-role', 'TREINADOR');
+        setText('conta-email', user.email || '');
+        iniciarDados();
+        mudarTab('dashboard');
+    } else {
+        pararDados();
+        $('login-overlay').classList.remove('hidden');
+    }
+});
+
+function mensagemErroAuth(code) {
+    switch (code) {
+        case 'auth/invalid-credential':
+        case 'auth/wrong-password':
+        case 'auth/user-not-found':
+        case 'auth/invalid-email': return 'Email ou palavra-passe incorretos.';
+        case 'auth/too-many-requests': return 'Demasiadas tentativas. Espera uns minutos e tenta outra vez.';
+        case 'auth/network-request-failed': return 'Sem ligação à internet.';
+        case 'auth/unauthorized-domain': return 'Este endereço não está autorizado no Firebase (Authentication > Configurações > Domínios autorizados).';
+        case 'auth/invalid-api-key':
+        case 'auth/api-key-not-valid.-please-pass-a-valid-api-key.': return 'Chave do Firebase inválida. Confirma o apiKey no código.';
+        default: return 'Não foi possível entrar (' + code + ').';
+    }
+}
+
+function fazerLogin(event) {
+    event.preventDefault();
+    const email = $('login-user').value.trim();
+    const senha = $('login-pass').value;
+    const erroEl = $('login-error');
+    erroEl.classList.add('hidden');
+    auth.signInWithEmailAndPassword(email, senha).catch(err => {
+        erroEl.textContent = mensagemErroAuth(err.code);
+        erroEl.classList.remove('hidden');
+    });
+}
+
+function recuperarPalavraPasse() {
+    const email = $('login-user').value.trim();
+    const erroEl = $('login-error');
+    if (!email) {
+        erroEl.textContent = 'Escreve primeiro o teu email no campo acima.';
+        erroEl.classList.remove('hidden');
+        return;
+    }
+    auth.sendPasswordResetEmail(email)
+        .then(() => toast('Se o email existir, vais receber um link para repor a palavra-passe.'))
+        .catch(err => { erroEl.textContent = mensagemErroAuth(err.code); erroEl.classList.remove('hidden'); });
+}
+
+function alterarPalavraPasse() {
+    const u = auth.currentUser;
+    if (!u || !u.email) return;
+    auth.sendPasswordResetEmail(u.email)
+        .then(() => toast('Enviámos um email para ' + u.email + ' com o link para alterar a palavra-passe.'))
+        .catch(err => toast(mensagemErroAuth(err.code), 'erro'));
+}
+
+function fazerLogout() {
+    $('login-user').value = '';
+    $('login-pass').value = '';
+    auth.signOut();
+}
+
+// ------------------------------------------------------------
+//  Navegação
+// ------------------------------------------------------------
+const TABS = ['dashboard', 'classificacao', 'resultados', 'jogos', 'jogos-treino', 'convocatorias', 'treinos',
+    'plantel', 'equipa-tecnica', 'resumo-semanal', 'utilizadores', 'definicoes', 'aniversarios'];
+
+function mudarTab(tabId) {
+    TABS.forEach(t => {
+        const el = $('tab-' + t), btn = $('nav-' + t);
+        if (el) el.classList.add('hidden');
+        if (btn) btn.classList.remove('active');
+    });
+    const ativo = $('tab-' + tabId), btnAtivo = $('nav-' + tabId);
+    if (ativo) ativo.classList.remove('hidden');
+    if (btnAtivo) btnAtivo.classList.add('active');
+    if (tabId === 'aniversarios') renderAniversarios();
+    if (tabId === 'convocatorias') renderConvocatorias();
+    if (tabId === 'resumo-semanal') renderResumosSemanais();
+}
+function toggleMobileMenu() { $('mobile-dropdown-menu').classList.toggle('hidden'); }
+
+// ------------------------------------------------------------
+//  Renderização geral
+// ------------------------------------------------------------
+function renderTudo(skip, ignorarFoco) {
+    const a = document.activeElement;
+    if (!skip && !ignorarFoco && a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.closest && a.closest('main')) {
+        clearTimeout(adiarTimer);
+        adiarTimer = setTimeout(() => renderTudo(), 1500);
+        return;
+    }
+    const r = {
+        definicoes: aplicarDefinicoes, equipaTecnica: renderEquipaTecnica, plantel: renderPlantel,
+        classificacao: renderClassificacao, resultados: renderResultados, jogosOficiais: renderJogosOficiais,
+        jogosTreino: renderJogosTreino, convocatorias: renderSelectJogosConvocatoria, treinos: renderTreinos,
+        relatorio: renderResumosSemanais, dashboard: renderDashboard, aniversarios: renderAniversarios, direto: refrescarPainelDireto
+    };
+    Object.entries(r).forEach(([k, f]) => { if (k !== skip) f(); });
+    if (skip !== 'convocatorias') renderConvocatorias();
+}
+
+// ------------------------------------------------------------
+//  DEFINIÇÕES
+// ------------------------------------------------------------
+function colocarLogo(containerId, url) {
+    const c = $(containerId);
+    if (!c) return;
+    if (url) {
+        c.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = url; img.className = 'w-full h-full object-cover';
+        img.onerror = () => { c.textContent = 'CDC'; };
+        c.appendChild(img);
+    } else { c.textContent = 'CDC'; }
+}
+function colocarImagem(id, url) {
+    const i = $(id);
+    if (!i) return;
+    if (url) { i.src = url; i.style.display = ''; } else { i.removeAttribute('src'); i.style.display = 'none'; }
+}
+// ------------------------------------------------------------
+//  PLANTEL
+// ------------------------------------------------------------
+const ESTADOS = ['Disponível', 'A jogar nos Sub-8', 'Indisponível'];
+function adicionarAtleta() {
+    abrirModal({
+        titulo: 'Novo atleta', textoOk: 'Adicionar',
+        campos: [
+            { id: 'nome', label: 'Nome', obrigatorio: true },
+            { id: 'posicao', label: 'Posição', valor: 'Médio' },
+            { id: 'dataNasc', label: 'Data de nascimento (opcional)', tipo: 'date' }
+        ],
+        onSubmit: v => {
+            estado.atletas.push({ id: uid(), nome: v.nome, escalao: 'Sub-9', posicao: v.posicao || 'Médio', estado: 'Disponível', golosAjuste: 0, notas: '', dataNasc: v.dataNasc });
+            guardar('atletas'); renderTudo();
+        }
+    });
+}
+// ------------------------------------------------------------
+//  EQUIPA TÉCNICA
+// ------------------------------------------------------------
+// ------------------------------------------------------------
+//  CLASSIFICAÇÃO
+// ------------------------------------------------------------
+// ------------------------------------------------------------
+//  RESULTADOS & JORNADAS
+// ------------------------------------------------------------
+// ------------------------------------------------------------
+//  JOGOS OFICIAIS (Jogos Oficiais) e JOGOS DE TREINO
+// ------------------------------------------------------------
+function porData(a, b) { return String(a.data).localeCompare(String(b.data)); }
+function abrirModalJogoOficial() { modalJogo('jogosOficiais', 'Agendar jogo oficial'); }
+function abrirModalJogoTreino() { modalJogo('jogosTreino', 'Criar jogo de treino'); }
+// ------------------------------------------------------------
+//  CONVOCATÓRIAS
+// ------------------------------------------------------------
+function todosJogos() {
+    return [
+        ...estado.jogosOficiais.map(j => ({ ...j, ref: 'of:' + j.id, tipo: 'Oficial' })),
+        ...estado.jogosTreino.map(j => ({ ...j, ref: 'tr:' + j.id, tipo: 'Treino' }))
+    ].sort(porData);
+}
+function jogoSelecionado() {
+    const ref = $('cfg-selecionar-jogo').value;
+    return todosJogos().find(j => j.ref === ref) || null;
+}
+function renderSelectJogosConvocatoria() {
+    const ob = $('cfg-observacoes');
+    if (ob && document.activeElement !== ob) ob.value = estado.convObs !== undefined ? estado.convObs : 'Trazer caneleiras e cartão de cidadão.';
+    const sel = $('cfg-selecionar-jogo');
+    const atual = sel.value;
+    const jogos = todosJogos();
+    sel.innerHTML = jogos.length
+        ? jogos.map(j => `<option value="${j.ref}">${esc(fmtDataHora(j.data))} – ${esc(j.adversario)} (${j.tipo})</option>`).join('')
+        : '<option value="">— Sem jogos agendados —</option>';
+    if (atual && jogos.some(j => j.ref === atual)) sel.value = atual;
+}
+function selecionarJogoParaConvocatoria() {
+    convExcluidos = new Set();
+    const j = jogoSelecionado();
+    if (j) $('cfg-tipojogo').value = j.local === 'Fora' ? 'fora' : 'casa';
+    mudarTipoJogoConvocatoria();
+}
+function toggleConvocado(id, marcado) {
+    if (marcado) convExcluidos.delete(id); else convExcluidos.add(id);
+    atualizarConvocatoriaPDF();
+}
+function renderConvocatorias() { atualizarConvocatoriaPDF(); }
+// ------------------------------------------------------------
+//  TREINOS & ASSIDUIDADE
+// ------------------------------------------------------------
+function renderTreinos() {
+    const datas = Object.keys(estado.sessoesTreino).sort().reverse();
+    if (!datas.includes(dataTreinoAtual)) dataTreinoAtual = datas[0] || null;
+    const sel = $('select-sessao-treino');
+    sel.innerHTML = datas.length
+        ? datas.map(d => `<option value="${d}" ${d === dataTreinoAtual ? 'selected' : ''}>${fmtData(d)}</option>`).join('')
+        : '<option value="">— Sem sessões —</option>';
+    renderAssiduidade();
+}
+function carregarTreinoSelecionado() { dataTreinoAtual = $('select-sessao-treino').value || null; renderAssiduidade(); }
+function renderAssiduidade() {
+    const sessao = (dataTreinoAtual && estado.sessoesTreino[dataTreinoAtual]) || null;
+    const btn = (id, cod, atual) => `<button onclick="marcarPresenca('${id}','${cod}')" class="w-9 h-8 rounded text-xs font-bold ${atual === cod ? 'btn-status-' + cod.toLowerCase() : 'btn-status-off'}">${cod}</button>`;
+    $('tabela-assiduidade').innerHTML = !sessao
+        ? '<tr><td colspan="3" class="p-4 text-center text-slate-500 text-xs">Cria uma sessão com "+ Nova Sessão".</td></tr>'
+        : estado.atletas.map(a => `<tr class="hover:bg-slate-800/50">
+            <td class="p-3 md:p-4 font-semibold">${esc(a.nome)}</td>
+            <td class="p-3 md:p-4 text-center">${esc(a.escalao)}</td>
+            <td class="p-3 md:p-4 text-center space-x-1">${btn(a.id, 'P', sessao[a.id])}${btn(a.id, 'A', sessao[a.id])}${btn(a.id, 'J', sessao[a.id])}</td>
+        </tr>`).join('');
+}
+function marcarPresenca(id, cod) {
+    if (!dataTreinoAtual) return;
+    const s = estado.sessoesTreino[dataTreinoAtual];
+    s[id] = s[id] === cod ? '' : cod;
+    guardar('sessoesTreino');
+    renderAssiduidade(); renderDashboard();
+}
+function criarNovaSessaoTreino() {
+    abrirModal({
+        titulo: 'Nova sessão de treino', textoOk: 'Criar',
+        campos: [{ id: 'data', label: 'Data do treino', tipo: 'date', valor: hojeISO(), obrigatorio: true }],
+        onSubmit: v => {
+            if (!estado.sessoesTreino[v.data]) {
+                const s = {};
+                estado.atletas.forEach(a => { s[a.id] = 'P'; });
+                estado.sessoesTreino[v.data] = s;
+                guardar('sessoesTreino');
+            }
+            dataTreinoAtual = v.data;
+            renderTreinos(); renderDashboard();
+        }
+    });
+}
+function assiduidadeMedia(datas) {
+    let p = 0, t = 0;
+    (datas || Object.keys(estado.sessoesTreino)).forEach(d => {
+        const s = estado.sessoesTreino[d] || {};
+        estado.atletas.forEach(a => { if (s[a.id]) { t++; if (s[a.id] === 'P') p++; } });
+    });
+    return t ? Math.round(100 * p / t) : null;
+}
+
+// ------------------------------------------------------------
+//  RESUMO SEMANAL (sábado a sábado)
+// ------------------------------------------------------------
+function semanaAtual() {
+    const h = new Date(); h.setHours(0, 0, 0, 0);
+    const ini = new Date(h); ini.setDate(h.getDate() - ((h.getDay() - 6 + 7) % 7));
+    const fim = new Date(ini); fim.setDate(ini.getDate() + 7);
+    return { ini, fim };
+}
+// ------------------------------------------------------------
+//  ANIVERSÁRIOS
+// ------------------------------------------------------------
+// ------------------------------------------------------------
+//  DASHBOARD
+// ------------------------------------------------------------
+
+// ============================================================
+//  v2: definições com upload, equipa técnica (4), convocatória A4,
+//      relatório semanal e próximo jogo no dashboard
+// ============================================================
+const ROTULO_IMG = '(imagem carregada do computador)';
+const isoLocal = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+
+// ---------- DEFINIÇÕES ----------
+function aplicarDefinicoes() {
+    const d = estado.definicoes;
+    const nome = d.nome || 'CDC Codessos Sub-9';
+    ['login-team-name', 'header-team-name', 'app-team-name', 'dash-photo-team', 'pdf-team-name'].forEach(id => setText(id, nome));
+    document.title = nome + ' - Portal Técnico Oficial';
+    ['login-logo-container', 'header-logo-container', 'sidebar-logo-container'].forEach(id => colocarLogo(id, urlSegura(d.logo)));
+    aplicarSimbolosFolhas();
+    const foto = $('dash-photo');
+    const pai = foto.parentElement;
+    pai.style.minHeight = '14rem';
+    pai.style.background = 'linear-gradient(135deg,#065f46,#0f172a)';
+    const url = urlSegura(d.foto);
+    foto.onerror = () => { foto.style.display = 'none'; };
+    if (url) { foto.style.display = ''; foto.src = url; } else { foto.style.display = 'none'; }
+    defImgs = { foto: d.foto || '', logo: d.logo || '', afporto: d.afporto || '', fpf: d.fpf || '' };
+    const mostrar = v => (String(v || '').startsWith('data:') ? ROTULO_IMG : (v || ''));
+    $('input-team-name').value = d.nome || '';
+    $('input-campeonato').value = d.campeonato || CAMPEONATO_PADRAO;
+    $('input-campeonato-url').value = d.campeonatoUrl !== undefined ? d.campeonatoUrl : CAMPEONATO_URL;
+    renderSubtituloClassificacao();
+    $('input-dash-photo').value = mostrar(d.foto);
+    $('input-team-logo').value = mostrar(d.logo);
+    $('input-afporto-logo').value = mostrar(d.afporto);
+    $('input-federacao-logo').value = mostrar(d.fpf);
+}
+function valorImagem(inputId, campo) {
+    const v = $(inputId).value.trim();
+    if (v === ROTULO_IMG) return defImgs[campo] || '';
+    return v;
+}
+function testarImagem(url) {
+    return new Promise(res => {
+        if (!url) return res(true);
+        const i = new Image();
+        i.onload = () => res(true); i.onerror = () => res(false);
+        i.src = url;
+    });
+}
+async function guardarDefinicoes() {
+    const novo = {
+        nome: $('input-team-name').value.trim() || 'CDC Codessos Sub-9',
+        campeonato: $('input-campeonato').value.trim() || CAMPEONATO_PADRAO,
+        campeonatoUrl: $('input-campeonato-url').value.trim(),
+        foto: valorImagem('input-dash-photo', 'foto'),
+        logo: valorImagem('input-team-logo', 'logo'),
+        afporto: valorImagem('input-afporto-logo', 'afporto'),
+        fpf: valorImagem('input-federacao-logo', 'fpf')
+    };
+    if (JSON.stringify(novo).length > 700000) { toast('As imagens são demasiado grandes. Usa imagens mais pequenas.', 'erro'); return; }
+    const falhadas = [];
+    for (const [k, rot] of [['foto', 'foto da equipa'], ['logo', 'emblema do clube'], ['afporto', 'símbolo da AF Porto'], ['fpf', 'símbolo da FPF']]) {
+        if (novo[k] && !novo[k].startsWith('data:') && !(await testarImagem(novo[k]))) falhadas.push(rot);
+    }
+    estado.definicoes = novo;
+    guardar('definicoes');
+    aplicarDefinicoes();
+    renderConvocatorias();
+    if (falhadas.length) toast('Guardado, mas o link não carrega: ' + falhadas.join(', ') + '. Muitos sites bloqueiam links externos; usa "Carregar do computador".', 'erro');
+    else toast('Definições guardadas e sincronizadas.');
+}
+function carregarImagemFicheiro(inputId, campo, maxLado, formato) {
+    const fi = document.createElement('input');
+    fi.type = 'file'; fi.accept = 'image/*';
+    fi.onchange = () => {
+        const f = fi.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+                const esc_ = Math.min(1, maxLado / Math.max(img.width, img.height));
+                const cv = document.createElement('canvas');
+                cv.width = Math.round(img.width * esc_); cv.height = Math.round(img.height * esc_);
+                const ctx = cv.getContext('2d');
+                if (formato === 'jpeg') { ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, cv.width, cv.height); }
+                ctx.drawImage(img, 0, 0, cv.width, cv.height);
+                let data = formato === 'jpeg' ? cv.toDataURL('image/jpeg', 0.78) : cv.toDataURL('image/png');
+                if (formato !== 'jpeg' && data.length > 120000) data = cv.toDataURL('image/webp', 0.85);
+                defImgs[campo] = data;
+                $(inputId).value = ROTULO_IMG;
+                toast('Imagem carregada. Clica em "Guardar e Sincronizar Definições".');
+            };
+            img.onerror = () => toast('Não foi possível ler essa imagem.', 'erro');
+            img.src = rd.result;
+        };
+        rd.readAsDataURL(f);
+    };
+    fi.click();
+}
+
+// ---------- EQUIPA TÉCNICA ----------
+// ---------- CONVOCATÓRIA (folha A4) ----------
+// ---------- RELATÓRIO SEMANAL (sábado a sábado) ----------
+function intervaloSemana() {
+    const { ini } = semanaAtual();
+    ini.setDate(ini.getDate() + semanaOffset * 7);
+    const fim = new Date(ini); fim.setDate(ini.getDate() + 7);
+    return { ini, fim };
+}
+function mudarSemana(delta) { semanaOffset = delta === 0 ? 0 : semanaOffset + delta; renderResumosSemanais(); }
+function editarNotaSemana(chave, valor) {
+    estado.notasSemanais = estado.notasSemanais || {};
+    estado.notasSemanais[chave] = String(valor).trim();
+    guardar('notasSemanais');
+    const p = $('rel-nota-print'); if (p) p.textContent = estado.notasSemanais[chave];
+}
+function renderResumosSemanais() {
+    const { ini, fim } = intervaloSemana();
+    const chave = isoLocal(ini);
+    const ultimoDia = new Date(fim); ultimoDia.setDate(fim.getDate() - 1);
+    const dentro = s => { const d = parseData(s); return d && d >= ini && d < fim; };
+    const nome = estado.definicoes.nome;
+    const periodo = `${fmtData(chave)} a ${fmtData(isoLocal(fim))}`;
+    setText('rel-label-semana', periodo + (semanaOffset === 0 ? ' (esta semana)' : ''));
+
+    const jogos = [
+        ...estado.jogosOficiais.map(j => ({ ...j, campo: 'jogosOficiais', tipo: 'Oficial' })),
+        ...estado.jogosTreino.map(j => ({ ...j, campo: 'jogosTreino', tipo: 'Treino' }))
+    ].filter(j => dentro(j.data)).sort(porData);
+    const datasTreino = Object.keys(estado.sessoesTreino).filter(dentro).sort();
+    const ass = assiduidadeMedia(datasTreino);
+
+    const badge = j => {
+        const r = parseRes(j.resultado);
+        if (!r) return '<span class="rb rb-n">por jogar</span>';
+        return r.gm > r.gs ? '<span class="rb rb-v">V</span>' : r.gm < r.gs ? '<span class="rb rb-d">D</span>' : '<span class="rb rb-e">E</span>';
+    };
+    const linhasJogos = jogos.map(j => `<tr>
+        <td>${esc(fmtDataHora(j.data))}</td><td><strong>${esc(j.adversario)}</strong><br><span class="peq">${esc(j.tipo)} • ${esc(j.local || 'Casa')}${j.tipo === 'Oficial' && j.jornada ? ' • Jornada ' + esc(j.jornada) : ''}</span></td>
+        <td class="c">${badge(j)} ${esc(parseRes(j.resultado) ? j.resultado : '')}</td>
+        <td>${esc(textoMarcadores(j) || '—')} <button class="no-print" style="font-size:10px;color:#047857;text-decoration:underline" onclick="abrirMarcadores('${j.campo}','${j.id}')">editar</button></td>
+    </tr>`).join('') || '<tr><td colspan="4" class="c peq">Sem jogos nesta semana.</td></tr>';
+
+    const linhasTreinos = datasTreino.map(d => {
+        const s = estado.sessoesTreino[d];
+        let p = 0, a = 0, jst = 0;
+        estado.atletas.forEach(x => { if (s[x.id] === 'P') p++; else if (s[x.id] === 'A') a++; else if (s[x.id] === 'J') jst++; });
+        const t = p + a + jst;
+        return `<tr><td>${esc(fmtData(d))}</td><td class="c">${p}</td><td class="c">${a}</td><td class="c">${jst}</td><td class="c"><strong>${t ? Math.round(100 * p / t) : 0}%</strong></td></tr>`;
+    }).join('') || '<tr><td colspan="5" class="c peq">Sem treinos registados nesta semana.</td></tr>';
+
+    const faltas = estado.atletas.map(a => ({ nome: a.nome, n: datasTreino.filter(d => estado.sessoesTreino[d][a.id] === 'A').length })).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
+    const indisp = estado.atletas.filter(a => a.estado === 'Indisponível');
+
+    const agora = new Date(); agora.setHours(agora.getHours() - 2);
+    const aposSemana = lista => lista.filter(j => { const d = parseData(j.data); return d && d >= fim; }).sort(porData)[0];
+    const proxOf = aposSemana(estado.jogosOficiais), proxTr = aposSemana(estado.jogosTreino);
+    const nota = (estado.notasSemanais || {})[chave] || '';
+    const et = estado.equipaTecnica;
+
+    $('folha-relatorio').innerHTML = `
+        <div class="f-topo"><div class="f-titulo"><div id="rel-logo" class="f-logo"></div>
+            <div><h2>${esc(nome)}</h2><p>Relatório Semanal • ${esc(periodo)}</p></div></div>
+            <div class="f-logos-dir"><div id="rel-afporto-box" class="f-simb"></div><div id="rel-fpf-box" class="f-simb"></div></div></div>
+        <div class="f-kpis">
+            <div><span>${jogos.length}</span>jogo(s)</div>
+            <div><span>${datasTreino.length}</span>treino(s)</div>
+            <div><span>${ass === null ? '—' : ass + '%'}</span>assiduidade</div>
+            <div><span>${indisp.length}</span>indisponível(eis)</div>
+        </div>
+        <h3>Jogos da semana</h3>
+        <table class="f-tab"><thead><tr><th>Data</th><th>Adversário</th><th class="c">Resultado</th><th>Marcadores</th></tr></thead><tbody>${linhasJogos}</tbody></table>
+        <h3>Treinos e assiduidade</h3>
+        <table class="f-tab"><thead><tr><th>Data</th><th class="c">Presentes</th><th class="c">Faltas</th><th class="c">Justificadas</th><th class="c">Assiduidade</th></tr></thead><tbody>${linhasTreinos}</tbody></table>
+        <p class="peq" style="margin-top:6px"><strong>Atletas com faltas:</strong> ${faltas.length ? faltas.map(f => `${esc(f.nome)} (${f.n})`).join(', ') : 'nenhum'}</p>
+        <p class="peq"><strong>Indisponíveis:</strong> ${indisp.length ? indisp.map(a => esc(a.nome)).join(', ') : 'nenhum atleta indisponível'}</p>
+        <p class="peq"><strong>Próximo jogo oficial:</strong> ${proxOf ? `${esc(fmtDataHora(proxOf.data))} – ${esc(proxOf.adversario)} (${esc(proxOf.local || 'Casa')})` : 'ainda não agendado'}</p>
+        ${proxTr ? `<p class="peq"><strong>Próximo jogo de treino:</strong> ${esc(fmtDataHora(proxTr.data))} – ${esc(proxTr.adversario)} (${esc(proxTr.local || 'Casa')})</p>` : ''}
+        <h3>Observações da equipa técnica</h3>
+        <textarea class="no-print campo-rel" rows="4" placeholder="Escreve aqui as notas da semana…" onchange="editarNotaSemana('${chave}',this.value)">${esc(nota)}</textarea>
+        <div class="print-only" id="rel-nota-print" style="white-space:pre-wrap">${esc(nota)}</div>
+        <div class="f-rodape">${[0, 1, 3].map(i => et[i] && et[i].nome ? `<div>${esc(et[i].nome)}</div>` : '').join('')}<span class="peq">Emitido em ${esc(fmtData(hojeISO()))}</span></div>`;
+    aplicarSimbolosFolhas();
+}
+
+// ---------- DASHBOARD ----------
+function proximoJogo() {
+    const limite = new Date(); limite.setHours(limite.getHours() - 2);
+    const futuros = tipo => (tipo === 'of' ? estado.jogosOficiais : estado.jogosTreino)
+        .filter(j => { const d = parseData(j.data); return d && d >= limite; }).sort(porData)
+        .map(j => ({ ...j, ref: tipo + ':' + j.id }));
+    return { oficial: futuros('of')[0] || null, treino: futuros('tr')[0] || null };
+}
+function irParaConvocatoria(ref) {
+    mudarTab('convocatorias');
+    $('cfg-selecionar-jogo').value = ref;
+    selecionarJogoParaConvocatoria();
+}
+function textoFaltam(d) {
+    const h = new Date(); h.setHours(0, 0, 0, 0);
+    const dia = new Date(d); dia.setHours(0, 0, 0, 0);
+    const n = Math.round((dia - h) / 86400000);
+    return n <= 0 ? 'HOJE' : n === 1 ? 'AMANHÃ' : `EM ${n} DIAS`;
+}
+function renderProximoJogo() {
+    const el = $('dash-proximo-jogo');
+    const { oficial, treino } = proximoJogo();
+    const nome = estado.definicoes.nome;
+    const linhaTreino = treino
+        ? `<p class="text-xs text-slate-400 mt-3"><i class="fas fa-gamepad mr-1"></i>Próximo jogo de treino: <strong class="text-slate-200">${esc(treino.adversario)}</strong> – ${esc(fmtDataHora(treino.data))}</p>` : '';
+    if (!oficial) {
+        el.innerHTML = `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><p class="text-[10px] uppercase font-bold text-emerald-400 tracking-wider">Próximo jogo</p>
+            <p class="text-slate-300 text-sm mt-1">Ainda não há nenhum jogo oficial agendado.</p></div>
+            <button onclick="mudarTab('jogos'); abrirModalJogoOficial();" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg text-xs font-bold self-start"><i class="fas fa-plus mr-1"></i>Agendar jogo oficial</button></div>${linhaTreino}`;
+        return;
+    }
+    const d = parseData(oficial.data);
+    const fora = oficial.local === 'Fora';
+    const casa = fora ? oficial.adversario : nome, visit = fora ? nome : oficial.adversario;
+    const quando = d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' }) + ' • ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+    el.innerHTML = `<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="min-w-0">
+            <p class="text-[10px] uppercase font-bold text-emerald-400 tracking-wider">Próximo jogo • ${textoFaltam(d)}</p>
+            <h3 class="text-lg md:text-2xl font-bold mt-1 leading-tight">${esc(casa)} <span class="text-slate-500 font-normal">vs</span> ${esc(visit)}</h3>
+            <p class="text-sm text-slate-300 mt-1 capitalize">${esc(quando)} <span class="ml-2 px-2 py-0.5 rounded text-[10px] font-bold ${fora ? 'bg-amber-600/30 text-amber-400' : 'bg-emerald-600/30 text-emerald-400'}">${fora ? 'FORA' : 'CASA'}</span></p>
+        </div>
+        <button onclick="irParaConvocatoria('${oficial.ref}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-lg text-xs font-bold shadow flex items-center gap-2 self-start md:self-auto whitespace-nowrap"><i class="fas fa-clipboard-list"></i>Preparar convocatória</button>
+    </div>${linhaTreino}`;
+}
+function renderDashboard() {
+    renderBannerDireto();
+    renderProximoJogo();
+    const jogados = estado.jogosOficiais.map(j => ({ j, r: parseRes(j.resultado) })).filter(x => x.r).sort((a, b) => porData(a.j, b.j));
+    setText('stat-total-jogos', jogados.length);
+    const gm = jogados.reduce((s, x) => s + x.r.gm, 0), gs = jogados.reduce((s, x) => s + x.r.gs, 0);
+    setText('stat-balanco-golos', `${gm} / ${gs}`);
+    const ass = assiduidadeMedia();
+    setText('stat-taxa-assiduidade', (ass === null ? 100 : ass) + '%');
+    const aptos = estado.atletas.filter(a => a.estado !== 'Indisponível').length;
+    setText('stat-atletas-aptos', `${aptos} / ${estado.atletas.length}`);
+    const forma = jogados.slice(-5).map(x => {
+        const c = x.r.gm > x.r.gs ? ['v', 'V'] : x.r.gm < x.r.gs ? ['d', 'D'] : ['e', 'E'];
+        return `<span class="forma-${c[0]}">${c[1]}</span>`;
+    }).join('');
+    $('dash-forma').innerHTML = forma || '<span class="text-xs text-slate-400">Sem jogos</span>';
+    const G = calcularGolos();
+    const marc = estado.atletas.map(a => ({ a, g: (G.porAtleta[a.id] || { total: 0 }).total })).filter(x => x.g > 0).sort((x, y) => y.g - x.g);
+    $('lista-marcadores').innerHTML = marc.map(x => `<tr>
+        <td class="py-2">${esc(x.a.nome)}</td><td class="py-2 text-center">${esc(x.a.escalao)}</td>
+        <td class="py-2 text-right font-bold text-amber-400">${x.g}</td></tr>`).join('')
+        || '<tr><td colspan="3" class="py-3 text-xs text-slate-500">Ainda sem golos registados esta época.</td></tr>';
+    const indisp = estado.atletas.filter(a => a.estado === 'Indisponível');
+    $('lista-boletim-clinico').innerHTML = indisp.length
+        ? indisp.map(a => `<p class="text-xs text-red-400 flex items-center gap-1"><i class="fas fa-times-circle"></i> ${esc(a.nome)} – indisponível</p>`).join('')
+        : '<p class="text-xs text-emerald-400 flex items-center gap-1"><i class="fas fa-check-circle"></i> Todos os atletas estão operacionais e aptos.</p>';
+    mostrarAniversario();
+}
+
+
+// ============================================================
+//  v3: símbolos nas folhas, golos e classificação automáticos,
+//      ficha do atleta e partilha por WhatsApp
+// ============================================================
+function normNome(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+function ehNosso(nome) { const n = normNome(nome); return !!n && (n === normNome(estado.definicoes.nome) || /codessos/.test(n)); }
+
+// ---------- Símbolos (clube, AF Porto, FPF) nas folhas ----------
+function preencherSimbolo(id, url, rotulo, circuloFallback) {
+    const b = $(id);
+    if (!b) return;
+    b.classList.remove('tem-img');
+    if (url) {
+        b.innerHTML = '';
+        const i = document.createElement('img');
+        i.alt = rotulo; i.src = url;
+        i.onerror = () => { b.innerHTML = ''; if (circuloFallback) b.textContent = 'CDC'; };
+        b.appendChild(i);
+        b.classList.add('tem-img');
+    } else if (circuloFallback) {
+        b.textContent = 'CDC';
+    } else {
+        b.innerHTML = `<div class="f-ph no-print" onclick="mudarTab('definicoes')" title="Adicionar em Definições">${esc(rotulo)}<br>(adicionar em Definições)</div>`;
+    }
+}
+function aplicarSimbolosFolhas() {
+    const d = estado.definicoes;
+    preencherSimbolo('pdf-logo-box', urlSegura(d.logo), 'Emblema do clube', true);
+    preencherSimbolo('rel-logo', urlSegura(d.logo), 'Emblema do clube', true);
+    ['pdf', 'rel'].forEach(p => {
+        preencherSimbolo(p + '-afporto-box', urlSegura(d.afporto), 'AF Porto', false);
+        preencherSimbolo(p + '-fpf-box', urlSegura(d.fpf), 'FPF', false);
+    });
+}
+
+// ---------- Golos automáticos (a partir dos marcadores de cada jogo) ----------
+// ---------- PLANTEL ----------
+function editarAtleta(id, campo, valor) {
+    const a = estado.atletas.find(x => x.id === id);
+    if (!a) return;
+    a[campo] = String(valor).trim();
+    guardar('atletas');
+    renderTudo(campo === 'estado' ? null : 'plantel');
+}
+
+// ---------- FICHA DO ATLETA ----------
+function fecharFicha() { const o = $('ficha-overlay'); if (o) o.remove(); }
+function abrirFicha(id) {
+    const a = estado.atletas.find(x => x.id === id);
+    if (!a) return;
+    fecharFicha();
+    const G = calcularGolos().porAtleta[a.id];
+    const sessoes = Object.keys(estado.sessoesTreino).sort().reverse();
+    let p = 0, f = 0, jst = 0;
+    sessoes.forEach(d => { const v = estado.sessoesTreino[d][a.id]; if (v === 'P') p++; else if (v === 'A') f++; else if (v === 'J') jst++; });
+    const tot = p + f + jst;
+    const chip = v => v ? `<span class="inline-block w-6 h-6 leading-6 text-center rounded text-[11px] font-bold btn-status-${v.toLowerCase()}">${v}</span>` : '<span class="inline-block w-6 h-6 leading-6 text-center rounded text-[11px] btn-status-off">–</span>';
+    const ov = document.createElement('div');
+    ov.id = 'ficha-overlay';
+    ov.className = 'fixed inset-0 bg-black/70 z-[60] flex items-start md:items-center justify-center p-3 overflow-y-auto no-print';
+    ov.innerHTML = `<div class="card rounded-2xl p-5 w-full max-w-2xl space-y-4 my-auto">
+        <div class="flex justify-between items-start gap-3">
+            <div>
+                <h3 class="text-xl font-bold text-emerald-400">${esc(a.nome)}</h3>
+                <p class="text-xs text-slate-400">${esc(a.posicao)} • ${esc(a.escalao)} • ${esc(a.estado)}${a.dataNasc ? ' • Nasc. ' + esc(fmtData(a.dataNasc)) : ''}</p>
+            </div>
+            <button onclick="fecharFicha()" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-center text-xs">
+            <div class="bg-slate-800 rounded-lg p-3"><div class="text-xl font-bold text-emerald-400">${tot ? Math.round(100 * p / tot) + '%' : '—'}</div><div class="text-slate-400">assiduidade</div></div>
+            <div class="bg-slate-800 rounded-lg p-3"><div class="text-xl font-bold text-white">${p}<span class="text-slate-500 text-sm"> / ${tot}</span></div><div class="text-slate-400">presenças</div></div>
+            <div class="bg-slate-800 rounded-lg p-3"><div class="text-xl font-bold text-red-400">${f}<span class="text-amber-400 text-sm"> (+${jst} just.)</span></div><div class="text-slate-400">faltas</div></div>
+            <div class="bg-slate-800 rounded-lg p-3"><div class="text-xl font-bold text-amber-400">${G.total}</div><div class="text-slate-400">golos (oficiais)</div></div>
+        </div>
+        <div>
+            <p class="text-[10px] uppercase font-bold text-slate-400 mb-2">Últimos treinos</p>
+            <div class="flex flex-wrap gap-2">${sessoes.slice(0, 12).map(d => `<div class="text-center"><div class="text-[9px] text-slate-500">${esc(fmtData(d).slice(0, 5))}</div>${chip(estado.sessoesTreino[d][a.id])}</div>`).join('') || '<span class="text-xs text-slate-500">Sem treinos registados.</span>'}</div>
+        </div>
+        <div>
+            <p class="text-[10px] uppercase font-bold text-slate-400 mb-2">Golos por jogo</p>
+            <div class="text-xs space-y-1">${G.jogos.map(g => `<div class="flex justify-between bg-slate-800/60 rounded px-3 py-1.5"><span>${esc(fmtData(g.data))} • ${esc(g.adversario)} <span class="text-slate-500">(${esc(g.tipo)})</span></span><strong class="${g.tipo === 'Oficial' ? 'text-amber-400' : 'text-slate-400'}">${g.n}</strong></div>`).join('') || '<span class="text-slate-500">Ainda sem golos registados nos jogos.</span>'}
+                ${G.treino ? `<p class="text-slate-500 text-[11px]">Os golos de jogos de treino (${G.treino}) não contam para o total.</p>` : ''}</div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div><label class="text-[10px] uppercase font-bold text-slate-400">Golos anteriores (ajuste)</label>
+                <input type="number" min="0" value="${G.ajuste}" onchange="editarFichaCampo('${a.id}','golosAjuste',this.value)" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white mt-1">
+                <p class="text-[10px] text-slate-500 mt-1">Golos marcados antes de usar o portal.</p></div>
+            <div class="md:col-span-2"><label class="text-[10px] uppercase font-bold text-slate-400">Notas da equipa técnica</label>
+                <textarea rows="4" onchange="editarFichaCampo('${a.id}','notas',this.value)" placeholder="Pontos fortes, a melhorar, comportamento…" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white mt-1">${esc(a.notas || '')}</textarea>
+                <p class="text-[10px] text-slate-500 mt-1">Evita dados de saúde ou outra informação sensível sobre a criança.</p></div>
+        </div>
+        <div class="flex justify-end"><button onclick="fecharFicha()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-xs font-bold">Fechar</button></div>
+    </div>`;
+    ov.addEventListener('click', e => { if (e.target === ov) fecharFicha(); });
+    document.body.appendChild(ov);
+}
+function editarFichaCampo(id, campo, valor) {
+    const a = estado.atletas.find(x => x.id === id);
+    if (!a) return;
+    a[campo] = campo === 'golosAjuste' ? numero(valor) : String(valor).trim();
+    guardar('atletas');
+    renderDashboard(); renderPlantel();
+}
+
+// ---------- CLASSIFICAÇÃO (automática) ----------
+function calcularClassificacao() {
+    const T = {};
+    const get = nome => {
+        const k = normNome(nome);
+        if (!k) return null;
+        return T[k] || (T[k] = { equipa: String(nome).trim(), j: 0, v: 0, e: 0, d: 0, gm: 0, gs: 0, listada: false, id: null });
+    };
+    const nosso = get(estado.definicoes.nome);
+    nosso.nosso = true;
+    estado.classificacao.forEach(t => { if (!ehNosso(t.equipa)) { const r = get(t.equipa); if (r) { r.listada = true; r.id = t.id; } } });
+    const reg = (a, b, ga, gb) => {
+        if (!a || !b) return;
+        a.j++; b.j++; a.gm += ga; a.gs += gb; b.gm += gb; b.gs += ga;
+        if (ga > gb) { a.v++; b.d++; } else if (ga < gb) { a.d++; b.v++; } else { a.e++; b.e++; }
+    };
+    // jogos da nossa equipa: sempre do Jogos Oficiais
+    estado.jogosOficiais.forEach(j => { const r = parseRes(j.resultado); if (r) reg(nosso, get(j.adversario), r.gm, r.gs); });
+    // jogos das outras equipas: das jornadas
+    Object.values(estado.resultadosJornadas).forEach(lista => (lista || []).forEach(g => {
+        const r = parseRes(g.resultado);
+        if (!r || !g.casa || !g.fora || ehNosso(g.casa) || ehNosso(g.fora)) return;
+        reg(get(g.casa), get(g.fora), r.gm, r.gs);
+    }));
+    return Object.values(T).map(t => ({ ...t, p: 3 * t.v + t.e, dg: t.gm - t.gs }))
+        .sort((a, b) => b.p - a.p || b.dg - a.dg || b.gm - a.gm || a.equipa.localeCompare(b.equipa));
+}
+function renderClassificacao() {
+    renderSubtituloClassificacao();
+    $('tabela-classificacao-corpo').innerHTML = calcularClassificacao().map((t, i) => {
+        const podeRemover = t.listada && t.j === 0 && !t.nosso;
+        return `<tr class="${t.nosso ? 'destaque-codessos' : ''}">
+            <td class="p-3 font-bold">${i + 1}</td>
+            <td class="p-3 font-semibold">${esc(t.equipa)}</td>
+            <td class="p-3 text-center font-bold text-emerald-400">${t.p}</td>
+            <td class="p-3 text-center">${t.j}</td><td class="p-3 text-center">${t.v}</td><td class="p-3 text-center">${t.e}</td><td class="p-3 text-center">${t.d}</td>
+            <td class="p-3 text-center">${t.gm}</td><td class="p-3 text-center">${t.gs}</td>
+            <td class="p-3 text-center">${t.dg > 0 ? '+' : ''}${t.dg}</td>
+            <td class="p-3 text-right">${podeRemover ? `<button onclick="removerEquipaClassificacao('${t.id}')" class="${BTN_LIXO}">${ICONE_LIXO}</button>` : ''}</td>
+        </tr>`;
+    }).join('');
+}
+function adicionarEquipaClassificacao() {
+    abrirModal({
+        titulo: 'Adicionar equipa à classificação', textoOk: 'Adicionar',
+        campos: [{ id: 'equipa', label: 'Nome da equipa', obrigatorio: true }],
+        onSubmit: v => {
+            if (!estado.classificacao.some(t => normNome(t.equipa) === normNome(v.equipa)) && !ehNosso(v.equipa)) {
+                estado.classificacao.push({ id: uid(), equipa: v.equipa });
+                guardar('classificacao');
+            }
+            renderClassificacao();
+        }
+    });
+}
+// ---------- RESULTADOS & JORNADAS ----------
+// ---------- JOGOS OFICIAIS / TREINO ----------
+function renderJogosOficiais() {
+    $('tabela-jogos-corpo').innerHTML = tabelaJogos(estado.jogosOficiais, 'jogosOficiais', true)
+        || '<tr><td colspan="7" class="p-4 text-center text-slate-500 text-xs">Sem jogos agendados.</td></tr>';
+}
+function renderJogosTreino() {
+    $('tabela-jogos-treino-corpo').innerHTML = tabelaJogos(estado.jogosTreino, 'jogosTreino', false)
+        || '<tr><td colspan="5" class="p-4 text-center text-slate-500 text-xs">Sem jogos de treino.</td></tr>';
+}
+// ---------- CONVOCATÓRIA ----------
+// ============================================================
+//  v4: marcadores com botões, jornadas com listas de equipas,
+//      campeonato, plantel simplificado
+// ============================================================
+const campeonatoNome = () => estado.definicoes.campeonato || CAMPEONATO_PADRAO;
+function renderSubtituloClassificacao() {
+    const el = $('class-subtitulo');
+    if (!el) return;
+    const d = estado.definicoes;
+    const url = d.campeonatoUrl !== undefined ? d.campeonatoUrl : CAMPEONATO_URL;
+    const nome = campeonatoNome();
+    const link = /^https?:\/\//i.test(url || '') ? `<a href="${esc(url)}" target="_blank" rel="noopener" class="underline hover:text-emerald-400">${esc(nome)}</a>` : esc(nome);
+    el.innerHTML = link + ' • Época 2026/2027 • calculada automaticamente com os resultados';
+}
+
+// ---------- Marcadores ----------
+function textoMarcadores(j) {
+    const m = j.golos || {};
+    const partes = [];
+    estado.atletas.forEach(a => { const n = numero(m[a.id]); if (n > 0) partes.push(n > 1 ? `${a.nome} (${n})` : a.nome); });
+    return partes.join(', ');
+}
+function golosAtribuidos(j) {
+    return Object.entries(j.golos || {}).reduce((s, [id, n]) => s + (estado.atletas.some(a => a.id === id) ? numero(n) : 0), 0);
+}
+function calcularGolos() {
+    const porAtleta = {};
+    estado.atletas.forEach(a => { porAtleta[a.id] = { oficiais: 0, treino: 0, ajuste: numero(a.golosAjuste), total: 0, jogos: [] }; });
+    const processa = (lista, tipo) => lista.forEach(j => {
+        Object.entries(j.golos || {}).forEach(([id, n]) => {
+            const r = porAtleta[id]; n = numero(n);
+            if (!r || n <= 0) return;
+            r[tipo === 'Oficial' ? 'oficiais' : 'treino'] += n;
+            r.jogos.push({ data: j.data, adversario: j.adversario, n, tipo });
+        });
+    });
+    processa(estado.jogosOficiais, 'Oficial');
+    processa(estado.jogosTreino, 'Treino');
+    Object.values(porAtleta).forEach(r => { r.total = r.oficiais + r.ajuste; r.jogos.sort((a, b) => String(b.data).localeCompare(String(a.data))); });
+    return { porAtleta };
+}
+function abrirMarcadores(campo, id) {
+    const j = estado[campo].find(x => x.id === id);
+    if (!j) return;
+    if (estaEmDireto(j)) { toast('Este jogo está em direto: os marcadores registam-se no painel do direto.', 'erro'); return; }
+    const r = parseRes(j.resultado);
+    if (!r) { toast('Primeiro escreve o resultado do jogo (ex.: 3 - 1).', 'erro'); return; }
+    if (r.gm === 0) { toast('Neste jogo a tua equipa não marcou golos.', 'erro'); return; }
+    const max = r.gm, cont = {};
+    estado.atletas.forEach(a => { const n = numero((j.golos || {})[a.id]); if (n > 0) cont[a.id] = n; });
+    const total = () => Object.values(cont).reduce((s, n) => s + n, 0);
+    const ov = document.createElement('div');
+    ov.className = 'fixed inset-0 bg-black/70 z-[60] flex items-center justify-center p-4 no-print';
+    const desenhar = () => {
+        const t = total();
+        ov.innerHTML = `<div class="card rounded-2xl p-5 w-full max-w-md space-y-3 max-h-[90vh] overflow-y-auto">
+            <div><h3 class="font-bold text-emerald-400 text-base">Marcadores</h3>
+            <p class="text-xs text-slate-400">${esc(estado.definicoes.nome)} ${esc(j.resultado)} • ${esc(j.adversario)}</p></div>
+            <div class="text-center py-2 rounded-lg font-bold text-sm ${t === max ? 'bg-emerald-600/20 text-emerald-400' : 'bg-slate-800 text-amber-400'}">${t} / ${max} golos atribuídos</div>
+            <div class="space-y-1">${estado.atletas.map(a => {
+                const n = cont[a.id] || 0;
+                return `<div class="flex items-center justify-between bg-slate-800/60 rounded-lg px-3 py-1.5">
+                    <span class="text-sm ${a.estado === 'Indisponível' ? 'text-slate-500' : 'text-white'}">${esc(a.nome)}</span>
+                    <span class="flex items-center gap-2">
+                        <button type="button" data-a="${a.id}" data-d="-1" ${n === 0 ? 'disabled' : ''} class="w-8 h-8 rounded bg-slate-700 text-white font-bold ${n === 0 ? 'opacity-30' : ''}">−</button>
+                        <span class="w-6 text-center font-bold ${n > 0 ? 'text-amber-400' : 'text-slate-500'}">${n}</span>
+                        <button type="button" data-a="${a.id}" data-d="1" ${t >= max ? 'disabled' : ''} class="w-8 h-8 rounded bg-emerald-600 text-white font-bold ${t >= max ? 'opacity-30' : ''}">+</button>
+                    </span></div>`;
+            }).join('')}</div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" data-fechar class="px-3 py-2 rounded-lg text-xs bg-slate-700 text-white">Cancelar</button>
+                <button type="button" data-guardar class="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Guardar</button>
+            </div></div>`;
+        ov.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+            const a = b.dataset.a, d = +b.dataset.d, n = (cont[a] || 0) + d;
+            if (d > 0 && total() >= max) return;
+            if (n <= 0) delete cont[a]; else cont[a] = n;
+            desenhar();
+        });
+        ov.querySelector('[data-fechar]').onclick = () => ov.remove();
+        ov.querySelector('[data-guardar]').onclick = () => { j.golos = { ...cont }; guardar(campo); ov.remove(); renderTudo(); };
+    };
+    desenhar();
+    document.body.appendChild(ov);
+}
+
+// ---------- PLANTEL ----------
+// ---------- JOGOS OFICIAIS / TREINO ----------
+function editarJogo(campo, id, valor) {
+    const j = estado[campo].find(x => x.id === id);
+    if (!j) return;
+    const v = String(valor).trim();
+    if (v && !parseRes(v)) { toast('Escreve o resultado assim: 3 - 1', 'erro'); renderTudo(); return; }
+    j.resultado = v;
+    guardar(campo);
+    const r = parseRes(v);
+    if (r && golosAtribuidos(j) > r.gm) toast(`Atenção: há ${golosAtribuidos(j)} golos atribuídos, mas o resultado só tem ${r.gm}. Corrige os marcadores.`, 'erro');
+    renderTudo(campo === 'jogosOficiais' ? 'jogosOficiais' : 'jogosTreino');
+    renderJogosOficiais(); renderJogosTreino();
+}
+function garantirJornadas(n) {
+    if (n > (estado.numJornadas || 26)) { estado.numJornadas = n; guardar('numJornadas'); }
+}
+function editarJornadaJogo(id, valor) {
+    const j = estado.jogosOficiais.find(x => x.id === id);
+    if (!j) return;
+    const n = valor ? Math.max(1, numero(valor)) : 0;
+    j.jornada = n ? String(n) : '';
+    garantirJornadas(n);
+    guardar('jogosOficiais'); renderTudo('jogosOficiais');
+}
+
+// ---------- RESULTADOS & JORNADAS ----------
+function equipasLista() {
+    const nosso = estado.definicoes.nome;
+    const outras = calcularClassificacao().map(t => t.equipa).filter(n => !ehNosso(n) && normNome(n) !== normNome(nosso)).sort((a, b) => a.localeCompare(b));
+    return [nosso, ...outras];
+}
+function linhasJornada(n) {
+    const nome = estado.definicoes.nome;
+    const oficiais = estado.jogosOficiais.filter(j => String(j.jornada) === String(n)).map(j => {
+        const r = parseRes(j.resultado), fora = j.local === 'Fora';
+        return { tipo: 'of', id: j.id, data: j.data || '', casa: fora ? j.adversario : nome, fora: fora ? nome : j.adversario,
+            resultado: r ? (fora ? `${r.gs} - ${r.gm}` : `${r.gm} - ${r.gs}`) : '' };
+    });
+    const manuais = (estado.resultadosJornadas[String(n)] || []).map(g => ({ tipo: 'm', id: g.id, data: g.data || '', casa: g.casa || '', fora: g.fora || '', resultado: g.resultado || '' }));
+    return [...oficiais, ...manuais].sort((a, b) => String(a.data || '9999').localeCompare(String(b.data || '9999')));
+}
+function adicionarResultadoJornada() {
+    const k = String(jornadaAtual);
+    (estado.resultadosJornadas[k] = estado.resultadosJornadas[k] || []).push({ id: uid(), data: '', casa: '', fora: '', resultado: '' });
+    guardar('resultadosJornadas');
+    renderResultados();
+}
+function novaEquipaPara(tipo, id, campo) {
+    abrirModal({
+        titulo: 'Nova equipa', textoOk: 'Adicionar',
+        campos: [{ id: 'equipa', label: 'Nome da equipa', obrigatorio: true }],
+        onCancel: () => renderResultados(),
+        onSubmit: v => {
+            if (!ehNosso(v.equipa) && !estado.classificacao.some(t => normNome(t.equipa) === normNome(v.equipa))) {
+                estado.classificacao.push({ id: uid(), equipa: v.equipa });
+                guardar('classificacao');
+            }
+            editarLinhaJornada(tipo, id, campo, v.equipa);
+        }
+    });
+}
+function editarLinhaJornada(tipo, id, campo, valor) {
+    if (valor === '__nova__') { novaEquipaPara(tipo, id, campo); return; }
+    const k = String(jornadaAtual), nome = estado.definicoes.nome;
+    valor = String(valor).trim();
+    if (campo === 'resultado' && valor && !parseRes(valor)) { toast('Escreve o resultado assim: 3 - 1', 'erro'); renderResultados(); return; }
+    const linha = linhasJornada(k).find(l => l.tipo === tipo && l.id === id);
+    if (!linha) return;
+    const novo = { ...linha, [campo]: valor };
+    if (novo.casa && novo.fora && normNome(novo.casa) === normNome(novo.fora)) { toast('A equipa da casa e a de fora têm de ser diferentes.', 'erro'); renderResultados(); return; }
+    const nos = ehNosso(novo.casa) || ehNosso(novo.fora);
+    const converter = (res, fora) => { const r = parseRes(res); return r ? (fora ? `${r.gs} - ${r.gm}` : `${r.gm} - ${r.gs}`) : ''; };
+    if (tipo === 'of') {
+        if (!nos) { toast('Este é um jogo da tua equipa: um dos lados tem de ser ' + nome + '.', 'erro'); renderResultados(); return; }
+        const j = estado.jogosOficiais.find(x => x.id === id);
+        const fora = ehNosso(novo.fora);
+        j.data = novo.data; j.local = fora ? 'Fora' : 'Casa'; j.adversario = fora ? novo.casa : novo.fora;
+        j.resultado = converter(novo.resultado, fora);
+        guardar('jogosOficiais');
+        const r = parseRes(j.resultado);
+        if (r && golosAtribuidos(j) > r.gm) toast(`Atenção: há ${golosAtribuidos(j)} golos atribuídos nos marcadores, mas o resultado só tem ${r.gm}.`, 'erro');
+        renderTudo('resultados');
+        return;
+    }
+    const lista = estado.resultadosJornadas[k] || [];
+    const g = lista.find(x => x.id === id);
+    if (!g) return;
+    if (nos && novo.casa && novo.fora) {
+        // jogo da nossa equipa: passa para os Jogos Oficiais
+        const fora = ehNosso(novo.fora);
+        const advNovo = fora ? novo.casa : novo.fora;
+        if (estado.jogosOficiais.some(x => String(x.jornada) === k && normNome(x.adversario) === normNome(advNovo))) {
+            toast('Já existe um jogo da tua equipa contra ' + advNovo + ' nesta jornada.', 'erro');
+            renderResultados(); return;
+        }
+        estado.jogosOficiais.push({ id: uid(), data: novo.data, adversario: fora ? novo.casa : novo.fora, local: fora ? 'Fora' : 'Casa',
+            resultado: converter(novo.resultado, fora), golos: {}, jornada: k });
+        estado.resultadosJornadas[k] = lista.filter(x => x.id !== id);
+        guardar('jogosOficiais'); guardar('resultadosJornadas');
+        toast('É um jogo da tua equipa: passou para os Jogos Oficiais (jornada ' + k + ').');
+        renderTudo();
+        return;
+    }
+    g.data = novo.data; g.casa = novo.casa; g.fora = novo.fora; g.resultado = novo.resultado;
+    guardar('resultadosJornadas');
+    renderTudo('resultados');
+}
+// ---------- CONVOCATÓRIA ----------
+
+// ============================================================
+//  v5: jornadas navegáveis, convocatória organizada
+// ============================================================
+function opcoesJornadas(sel) {
+    const n = estado.numJornadas || 26;
+    let h = '';
+    for (let i = 1; i <= n; i++) h += `<option value="${i}" ${String(sel) === String(i) ? 'selected' : ''}>${i}</option>`;
+    return h;
+}
+function jornadaSugerida() {
+    const n = estado.numJornadas || 26;
+    for (let i = 1; i <= n; i++) if (!estado.jogosOficiais.some(j => String(j.jornada) === String(i))) return String(i);
+    return String(n);
+}
+function modalJogo(campo, titulo) {
+    const campos = [
+        { id: 'data', label: 'Data e hora', tipo: 'datetime-local', obrigatorio: true },
+        { id: 'adversario', label: 'Adversário', obrigatorio: true },
+        { id: 'local', label: 'Local', tipo: 'select', opcoes: ['Casa', 'Fora'], valor: 'Casa' }
+    ];
+    if (campo === 'jogosOficiais') {
+        const n = estado.numJornadas || 26;
+        campos.push({ id: 'jornada', label: 'Jornada', tipo: 'select', opcoes: Array.from({ length: n }, (_, i) => String(i + 1)), valor: jornadaSugerida() });
+    }
+    abrirModal({
+        titulo, textoOk: 'Agendar', campos,
+        onSubmit: v => {
+            const j = { id: uid(), data: v.data, adversario: v.adversario, local: v.local, resultado: '', golos: {} };
+            if (campo === 'jogosOficiais') j.jornada = v.jornada;
+            estado[campo].push(j);
+            guardar(campo); renderTudo();
+        }
+    });
+}
+
+// ---------- Jornadas ----------
+function renderResultados() {
+    const total = estado.numJornadas || 26;
+    jornadaAtual = Math.min(Math.max(1, jornadaAtual), total);
+    const selJ = $('sel-jornada');
+    if (selJ) {
+        selJ.innerHTML = Array.from({ length: total }, (_, i) => `<option value="${i + 1}" ${i + 1 === jornadaAtual ? 'selected' : ''}>Jornada ${i + 1}</option>`).join('');
+    }
+    const equipas = equipasLista();
+    const sel = (l, campo) => {
+        const atual = l[campo];
+        const lista = atual && !equipas.some(e => normNome(e) === normNome(atual)) ? [...equipas, atual] : equipas;
+        return `<select onchange="editarLinhaJornada('${l.tipo}','${l.id}','${campo}',this.value)" class="bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-white w-full min-w-[150px] ${campo === 'casa' ? 'text-right' : ''}">
+            <option value="">— Escolher equipa —</option>
+            ${lista.map(e => `<option value="${esc(e)}" ${normNome(e) === normNome(atual) ? 'selected' : ''}>${esc(e)}</option>`).join('')}
+            <option value="__nova__">➕ Nova equipa…</option></select>`;
+    };
+    const linhas = linhasJornada(jornadaAtual);
+    $('tabela-resultados-corpo').innerHTML = linhas.map(l => `<tr class="${l.tipo === 'of' ? 'destaque-codessos' : ''}">
+        <td class="p-2" data-l="Data / Hora"><input type="datetime-local" value="${esc(l.data)}" onchange="editarLinhaJornada('${l.tipo}','${l.id}','data',this.value)" class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white"></td>
+        <td class="p-2" data-l="Casa">${sel(l, 'casa')}</td>
+        <td class="p-2" data-l="Resultado"><input type="text" value="${esc(l.resultado)}" placeholder="0 - 0" onchange="editarLinhaJornada('${l.tipo}','${l.id}','resultado',this.value)" class="bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-emerald-400 font-bold text-center w-20"></td>
+        <td class="p-2" data-l="Fora">${sel(l, 'fora')}</td>
+        <td class="p-2 text-right acoes"><button onclick="removerLinhaJornada('${l.tipo}','${l.id}')" title="Eliminar jogo" class="${BTN_LIXO}">${ICONE_LIXO}</button></td>
+    </tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-500 text-xs">Sem jogos nesta jornada. Usa "Adicionar Jogo à Jornada".</td></tr>';
+}
+function irParaJornada(v) { jornadaAtual = Math.min(estado.numJornadas || 26, Math.max(1, numero(v) || 1)); renderResultados(); }
+function mudarJornada(d) { irParaJornada(jornadaAtual + d); }
+function adicionarJornada() {
+    estado.numJornadas = (estado.numJornadas || 26) + 1;
+    guardar('numJornadas');
+    jornadaAtual = estado.numJornadas;
+    renderResultados(); renderJogosOficiais();
+    toast('Jornada ' + jornadaAtual + ' adicionada. Já podes escolhê-la na lista.');
+}
+
+// ---------- Convocatória ----------
+function mudarTipoJogoConvocatoria() {
+    const fora = $('cfg-tipojogo').value === 'fora';
+    ['bloco-fora-1', 'bloco-fora-2', 'bloco-fora-3'].forEach(id => $(id).classList.toggle('hidden', !fora));
+    atualizarConvocatoriaPDF();
+}
+function listaHorarios() {
+    const fora = $('cfg-tipojogo').value === 'fora';
+    const nosso = $('cfg-local-nosso').value.trim() || 'campo do Codessos';
+    const adv = $('cfg-local-adv').value.trim() || 'estádio adversário';
+    const L = [`Concentração no ${nosso} às ${$('cfg-hora-conc-nosso').value || '--:--'}`];
+    if (fora) {
+        L.push(`Partida às ${$('cfg-hora-partida').value || '--:--'}`);
+        L.push(`Concentração no ${adv} às ${$('cfg-hora-conc-adv').value || '--:--'}`);
+    }
+    return L;
+}
+function atualizarConvocatoriaPDF() {
+    const nome = estado.definicoes.nome;
+    const j = jogoSelecionado();
+    const fora = $('cfg-tipojogo').value === 'fora';
+    const adv = j ? j.adversario : 'Adversário';
+    const d = j ? parseData(j.data) : null;
+    setText('pdf-jogo-title', j ? (fora ? `${adv}  vs  ${nome}` : `${nome}  vs  ${adv}`) : 'Selecione um jogo');
+    setText('pdf-jogo-data', d ? d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' às ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) : '—');
+    setText('pdf-jogo-local', fora ? 'Fora de casa' : 'Em casa');
+    setText('pdf-competicao', !j ? '—' : j.tipo === 'Oficial' ? campeonatoNome() + (j.jornada ? ' • Jornada ' + j.jornada : '') : 'Jogo de treino');
+    $('pdf-horarios').innerHTML = listaHorarios().map(t => `<li>${esc(t)}</li>`).join('');
+    setText('pdf-equipamento-val', $('cfg-equipamento').value);
+    const obsTxt = ($('cfg-observacoes').value || '').trim();
+    setText('pdf-observacoes', obsTxt);
+    $('pdf-observacoes').parentElement.style.display = obsTxt ? '' : 'none';
+    const et = estado.equipaTecnica;
+    const linha = (i, cargo) => (et[i] && et[i].nome) ? `<div><strong>${esc(cargo)}:</strong> ${esc(et[i].nome)}</div>` : '';
+    $('pdf-contacto-tecnico').innerHTML = linha(0, 'Treinador Principal') + linha(1, 'Treinador Adjunto') + linha(3, 'Diretor');
+    setText('pdf-gerado', 'Emitido em ' + fmtData(hojeISO()));
+    const elegiveis = estado.atletas.filter(a => a.estado === 'Disponível');
+    let n = 0;
+    $('pdf-lista-convocados').innerHTML = elegiveis.map(a => {
+        const marcado = !convExcluidos.has(a.id);
+        if (marcado) n++;
+        return `<tr class="${marcado ? '' : 'no-print'}" ${marcado ? '' : 'data-nao-convocado style="opacity:.4"'}>
+            <td class="c">${marcado ? n : '–'}</td>
+            <td><strong>${esc(a.nome)}</strong></td>
+            <td class="c">${esc(a.escalao)}</td>
+            <td class="c">${esc(a.posicao)}</td>
+            <td class="c no-print"><input type="checkbox" ${marcado ? 'checked' : ''} onchange="toggleConvocado('${a.id}',this.checked)"></td>
+        </tr>`;
+    }).join('') || '<tr><td colspan="5" class="c">Sem atletas disponíveis.</td></tr>';
+    aplicarSimbolosFolhas();
+}
+// ============================================================
+//  v6: confirmações próprias, aniversários, jogo em direto
+// ============================================================
+function confirmar(texto, onOk, opts) {
+    opts = opts || {};
+    const ov = document.createElement('div');
+    ov.className = 'fixed inset-0 bg-black/70 z-[90] flex items-center justify-center p-4 no-print';
+    ov.innerHTML = `<div class="card rounded-2xl p-5 w-full max-w-sm space-y-4">
+        <h3 class="font-bold ${opts.perigo === false ? 'text-emerald-400' : 'text-red-400'} text-base">${esc(opts.titulo || 'Confirmar')}</h3>
+        <p class="text-sm text-slate-300">${esc(texto)}</p>
+        <div class="flex justify-end gap-2">
+            <button type="button" data-n class="px-3 py-2 rounded-lg text-xs bg-slate-700 text-white">Cancelar</button>
+            <button type="button" data-s class="px-4 py-2 rounded-lg text-xs font-bold text-white ${opts.perigo === false ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-red-600 hover:bg-red-500'}">${esc(opts.textoOk || 'Eliminar')}</button>
+        </div></div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('[data-n]').onclick = () => ov.remove();
+    ov.querySelector('[data-s]').onclick = () => { ov.remove(); onOk(); };
+}
+
+function removerAtleta(id) {
+    const a = estado.atletas.find(x => x.id === id);
+    if (!a) return;
+    confirmar('Eliminar o atleta ' + a.nome + '? Deixa de aparecer no plantel, nas convocatórias e nos golos.', () => {
+        estado.atletas = estado.atletas.filter(x => x.id !== id);
+        guardar('atletas'); renderTudo(); toast('Atleta eliminado.');
+    });
+}
+function removerJogo(campo, id) {
+    const j = estado[campo].find(x => x.id === id);
+    if (!j) return;
+    confirmar('Eliminar o jogo contra ' + j.adversario + '?', () => {
+        estado[campo] = estado[campo].filter(x => x.id !== id);
+        guardar(campo); renderTudo(); toast('Jogo eliminado.');
+    });
+}
+function eliminarSessaoTreinoAtual() {
+    if (!dataTreinoAtual) return;
+    const d = dataTreinoAtual;
+    confirmar('Eliminar a sessão de treino de ' + fmtData(d) + '?', () => {
+        delete estado.sessoesTreino[d];
+        guardar('sessoesTreino'); renderTreinos(); renderDashboard(); toast('Sessão eliminada.');
+    });
+}
+function removerEquipaClassificacao(id) {
+    const t = estado.classificacao.find(x => x.id === id);
+    if (!t) return;
+    confirmar('Remover ' + t.equipa + ' da classificação?', () => {
+        estado.classificacao = estado.classificacao.filter(x => x.id !== id);
+        guardar('classificacao'); renderTudo(); toast('Equipa removida.');
+    });
+}
+function removerLinhaJornada(tipo, id) {
+    if (tipo === 'of') {
+        confirmar('Este jogo é da tua equipa. Eliminar também o jogo dos Jogos Oficiais?', () => {
+            estado.jogosOficiais = estado.jogosOficiais.filter(x => x.id !== id);
+            guardar('jogosOficiais'); renderTudo(); toast('Jogo eliminado.');
+        });
+    } else {
+        const k = String(jornadaAtual);
+        confirmar('Eliminar este jogo da jornada?', () => {
+            estado.resultadosJornadas[k] = (estado.resultadosJornadas[k] || []).filter(x => x.id !== id);
+            guardar('resultadosJornadas'); renderTudo(); toast('Jogo eliminado.');
+        });
+    }
+}
+
+// ---------- EQUIPA TÉCNICA (sem data de nascimento: está em Aniversários) ----------
+function renderEquipaTecnica() {
+    [1, 2, 3, 4].forEach(n => {
+        const t = estado.equipaTecnica[n - 1] || {};
+        $('et-nome-' + n).value = t.nome || '';
+        $('et-cont-' + n).value = t.contacto || '';
+    });
+}
+function guardarEquipaTecnicaDireta() {
+    estado.equipaTecnica = [1, 2, 3, 4].map(n => ({
+        nome: $('et-nome-' + n).value.trim(),
+        contacto: $('et-cont-' + n).value.trim(),
+        dataNasc: (estado.equipaTecnica[n - 1] || {}).dataNasc || ''
+    }));
+    guardar('equipaTecnica');
+    renderTudo('equipaTecnica');
+    toast('Equipa técnica guardada.');
+}
+
+// ---------- ANIVERSÁRIOS (aqui é que se altera a data de nascimento) ----------
+const PAPEIS_TECNICOS = ['Treinador Principal', 'Treinador Adjunto', 'Coordenador de Formação', 'Diretor de Equipa'];
+function todasAsPessoas() {
+    const l = [];
+    estado.atletas.forEach(a => l.push({ tipo: 'atleta', ref: a.id, nome: a.nome, papel: 'Atleta', data: a.dataNasc || '' }));
+    estado.equipaTecnica.forEach((t, i) => { if (t.nome) l.push({ tipo: 'tecnico', ref: String(i), nome: t.nome, papel: PAPEIS_TECNICOS[i] || 'Equipa Técnica', data: t.dataNasc || '' }); });
+    return l;
+}
+function calcAniversario(p) {
+    if (!p.data) return { ...p, semData: true };
+    const [y, m, d] = p.data.split('-').map(Number);
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    const esteAno = new Date(hoje.getFullYear(), m - 1, d);
+    const diff = Math.round((esteAno - hoje) / 86400000);
+    const passou = diff < 0;
+    const proximo = passou ? new Date(hoje.getFullYear() + 1, m - 1, d) : esteAno;
+    const diasPara = Math.round((proximo - hoje) / 86400000);
+    const idadeFaz = proximo.getFullYear() - y;
+    return { ...p, dm: `${p2(d)}/${p2(m)}`, hoje: diff === 0, passou, passouHa: passou ? -diff : 0, diasPara, idadeFaz, idadeAtual: diff === 0 ? idadeFaz : idadeFaz - 1 };
+}
+function pessoasComAniversario() {
+    return todasAsPessoas().map(calcAniversario).filter(p => !p.semData).sort((a, b) => a.diasPara - b.diasPara);
+}
+function renderAniversarios() {
+    const lista = todasAsPessoas().map(calcAniversario);
+    const ordem = p => p.semData ? 4 : p.hoje ? 0 : !p.passou ? 1 : 2;
+    lista.sort((a, b) => ordem(a) - ordem(b) || (ordem(a) === 1 ? a.diasPara - b.diasPara : ordem(a) === 2 ? a.passouHa - b.passouHa : a.nome.localeCompare(b.nome)));
+    const inp = 'bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white';
+    $('tabela-aniversarios-corpo').innerHTML = lista.map(p => {
+        let quando;
+        if (p.semData) quando = '<span class="text-slate-500">Sem data de nascimento</span>';
+        else if (p.hoje) quando = `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold">🎂 Hoje! Faz ${p.idadeFaz} anos</span>`;
+        else if (!p.passou) quando = `<span class="text-emerald-400 font-semibold">Faltam ${p.diasPara} dia${p.diasPara === 1 ? '' : 's'}</span> <span class="text-slate-400">• faz ${p.idadeFaz} anos</span>`;
+        else quando = `<span class="text-slate-400">Já passou há ${p.passouHa} dia${p.passouHa === 1 ? '' : 's'} • fez ${p.idadeAtual} anos</span> <span class="text-slate-500 text-[10px]">(próximo em ${p.diasPara} dias)</span>`;
+        const cor = p.tipo === 'atleta' ? 'bg-emerald-600/20 text-emerald-400' : 'bg-amber-600/20 text-amber-400';
+        return `<tr class="hover:bg-slate-800/50">
+            <td class="p-3 font-semibold" data-l="Nome">${esc(p.nome)}</td>
+            <td class="p-3 text-center" data-l="Papel"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${cor}">${esc(p.papel)}</span></td>
+            <td class="p-3 text-center" data-l="Nascimento"><input type="date" value="${esc(p.data)}" onchange="editarDataNasc('${p.tipo}','${esc(p.ref)}',this.value)" class="${inp}"></td>
+            <td class="p-3 text-center" data-l="Aniversário">${p.semData ? '—' : p.dm}</td>
+            <td class="p-3" data-l="Quando"><div class="text-right md:text-left">${quando}</div></td>
+        </tr>`;
+    }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-500 text-xs">Ainda sem atletas nem equipa técnica.</td></tr>';
+}
+function editarDataNasc(tipo, ref, valor) {
+    if (tipo === 'atleta') {
+        const a = estado.atletas.find(x => x.id === ref);
+        if (!a) return;
+        a.dataNasc = valor; guardar('atletas');
+    } else {
+        const t = estado.equipaTecnica[+ref];
+        if (!t) return;
+        t.dataNasc = valor; guardar('equipaTecnica');
+    }
+    renderTudo('aniversarios');
+    setTimeout(renderAniversarios, 200);
+}
+function mostrarAniversario() {
+    const el = $('msg-aniversario');
+    if (!el) return;
+    const lista = pessoasComAniversario();
+    if (!lista.length) { el.textContent = ''; return; }
+    const hoje = lista.filter(p => p.hoje);
+    el.textContent = hoje.length
+        ? '🎂 Hoje faz anos: ' + hoje.map(p => `${p.nome} (${p.papel})`).join(', ')
+        : `Próximo aniversário: ${lista[0].nome} (${lista[0].papel}) em ${lista[0].diasPara} dia(s) – ${lista[0].dm}`;
+}
+
+// ---------- PLANTEL (data de nascimento só para ver) ----------
+function renderPlantel() {
+    const tbody = $('tabela-plantel-corpo');
+    const inp = 'bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs';
+    const G = calcularGolos();
+    tbody.innerHTML = estado.atletas.map(a => {
+        const cor = a.estado === 'Disponível' ? 'text-emerald-400' : a.estado === 'Indisponível' ? 'text-red-400 font-bold' : 'text-amber-400 font-bold';
+        return `<tr class="hover:bg-slate-800/50">
+            <td class="p-2 whitespace-nowrap acoes">
+                <button onclick="removerAtleta('${a.id}')" title="Eliminar atleta" class="${BTN_LIXO}">${ICONE_LIXO}</button>
+                <button onclick="abrirFicha('${a.id}')" title="Ficha do atleta" class="text-emerald-400 hover:text-emerald-300 text-xs px-2 py-1.5 rounded bg-slate-800 border border-slate-700">${ICONE_FICHA}</button>
+            </td>
+            <td class="p-2" data-l="Nome"><input type="text" value="${esc(a.nome)}" onchange="editarAtleta('${a.id}','nome',this.value)" class="${inp} text-white font-bold w-full min-w-[110px]"></td>
+            <td class="p-2 text-center" data-l="Escalão"><input type="text" value="${esc(a.escalao)}" onchange="editarAtleta('${a.id}','escalao',this.value)" class="${inp} text-slate-300 text-center w-20"></td>
+            <td class="p-2 text-center" data-l="Posição"><input type="text" value="${esc(a.posicao)}" onchange="editarAtleta('${a.id}','posicao',this.value)" class="${inp} text-slate-300 text-center w-28"></td>
+            <td class="p-2 text-center" data-l="Estado"><select onchange="editarAtleta('${a.id}','estado',this.value)" title="Sub-8 e Indisponível não entram na convocatória" class="${inp} ${cor}">
+                ${ESTADOS.map(o => `<option value="${o}" ${a.estado === o ? 'selected' : ''}>${o}</option>`).join('')}
+            </select></td>
+            <td class="p-2 text-center font-bold text-amber-400" data-l="Golos" title="Soma automática dos marcadores dos jogos oficiais">${G.porAtleta[a.id].total}</td>
+            <td class="p-2 text-center text-xs text-slate-300" data-l="Nascimento" title="Para alterar, vai a Aniversários">${a.dataNasc ? esc(fmtData(a.dataNasc)) : '—'}</td>
+        </tr>`;
+    }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-500 text-xs">Ainda sem atletas. Usa "+ Adicionar Atleta".</td></tr>';
+}
+
+// ============================================================
+//  JOGO EM DIRETO
+// ============================================================
+const LIVE_ATIVOS = ['a_jogar', 'pausado', 'intervalo'];
+const ROTULOS_DIRETO = { espera: 'POR INICIAR', a_jogar: 'A DECORRER', pausado: 'PAUSADO', intervalo: 'INTERVALO', fim: 'TERMINADO' };
+let painelDireto = null;
+
+function estaEmDireto(j) { return !!(j && j.direto && LIVE_ATIVOS.includes(j.direto.estado)); }
+function msParteDireto(d) { return (d.parteMs || 0) + (d.estado === 'a_jogar' && d.seg ? Math.max(0, Date.now() - d.seg) : 0); }
+function relogioDireto(d) {
+    const M = d.minPorParte || 25, p = d.parte || 1;
+    const s = Math.floor(msParteDireto(d) / 1000);
+    const dentro = Math.floor(s / 60), base = (p - 1) * M;
+    return {
+        label: dentro >= M ? `${p * M}+${dentro - M + 1}'` : `${base + dentro + 1}'`,
+        mmss: `${p2(base + dentro)}:${p2(s % 60)}`
+    };
+}
+function placarDireto(d) {
+    let n = 0, a = 0;
+    (d.eventos || []).forEach(e => { if (e.t === 'golo') { if (e.eq === 'nos') n++; else a++; } });
+    return { n, a };
+}
+function jogoDoPainel() { return painelDireto ? estado[painelDireto.campo].find(x => x.id === painelDireto.id) : null; }
+
+function abrirDireto(campo, id) { painelDireto = { campo, id }; renderPainelDireto(); }
+function fecharDireto() { painelDireto = null; const o = $('direto-overlay'); if (o) o.remove(); }
+function refrescarPainelDireto() { if (painelDireto) renderPainelDireto(); }
+
+function renderPainelDireto() {
+    const j = jogoDoPainel();
+    if (!j) { fecharDireto(); return; }
+    const campo = painelDireto.campo;
+    let ov = $('direto-overlay');
+    if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'direto-overlay';
+        ov.className = 'fixed inset-0 bg-black/85 z-[60] flex items-start md:items-center justify-center p-3 overflow-y-auto no-print';
+        document.body.appendChild(ov);
+    }
+    const d = j.direto || { estado: 'espera', partes: 2, minPorParte: 25, parte: 1, eventos: [] };
+    const nome = estado.definicoes.nome, fora = j.local === 'Fora';
+    const sc = placarDireto(d);
+    const casa = fora ? j.adversario : nome, vis = fora ? nome : j.adversario;
+    const gc = fora ? sc.a : sc.n, gv = fora ? sc.n : sc.a;
+    const comp = campo === 'jogosOficiais' ? campeonatoNome() + (j.jornada ? ' • Jornada ' + j.jornada : '') : 'Jogo de treino';
+    const rel = relogioDireto(d);
+    const jogando = d.estado === 'a_jogar' || d.estado === 'pausado';
+    const corEstado = d.estado === 'a_jogar' ? 'bg-red-600 text-white' : d.estado === 'fim' ? 'bg-slate-600 text-white' : d.estado === 'espera' ? 'bg-slate-700 text-slate-300' : 'bg-amber-500 text-black';
+    const btn = (txt, fn, cls) => `<button type="button" onclick="${fn}" class="px-4 py-2.5 rounded-lg text-xs font-bold ${cls}">${txt}</button>`;
+    let controlos = '';
+    if (d.estado === 'espera') {
+        controlos = `<div class="grid grid-cols-2 gap-3 text-xs">
+            <div><label class="text-slate-400 font-semibold uppercase">Número de partes</label>
+                <select id="dir-partes" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white mt-1">${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === (d.partes || 2) ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+            <div><label class="text-slate-400 font-semibold uppercase">Minutos por parte</label>
+                <input id="dir-min" type="number" min="1" max="60" value="${d.minPorParte || 25}" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white mt-1"></div>
+            </div>${btn('▶ Iniciar jogo', 'diretoIniciar()', 'bg-red-600 hover:bg-red-500 text-white w-full')}`;
+    } else if (d.estado === 'a_jogar') {
+        controlos = `<div class="flex flex-wrap gap-2">${btn('⏸ Pausar', 'diretoPausar()', 'bg-slate-700 text-white')}${btn(d.parte < d.partes ? `Fim da ${d.parte}.ª parte` : 'Fim do jogo', 'diretoFimParte()', 'bg-amber-500 hover:bg-amber-400 text-black')}</div>`;
+    } else if (d.estado === 'pausado') {
+        controlos = `<div class="flex flex-wrap gap-2">${btn('▶ Retomar', 'diretoRetomar()', 'bg-emerald-600 hover:bg-emerald-500 text-white')}${btn(d.parte < d.partes ? `Fim da ${d.parte}.ª parte` : 'Fim do jogo', 'diretoFimParte()', 'bg-amber-500 hover:bg-amber-400 text-black')}</div>`;
+    } else if (d.estado === 'intervalo') {
+        controlos = `<div class="flex flex-wrap gap-2">${btn(`▶ Iniciar ${d.parte + 1}.ª parte`, 'diretoProximaParte()', 'bg-emerald-600 hover:bg-emerald-500 text-white')}${btn('Terminar jogo', 'diretoTerminar()', 'bg-slate-700 text-white')}</div>`;
+    }
+    const golos = jogando ? `<div class="grid grid-cols-2 gap-3">
+        <button type="button" onclick="diretoGolo('nos')" class="py-4 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-500 text-white">⚽ Golo ${esc(nome)}</button>
+        <button type="button" onclick="diretoGolo('adv')" class="py-4 rounded-xl font-bold text-sm bg-slate-700 hover:bg-slate-600 text-white">⚽ Golo ${esc(j.adversario)}</button></div>` : '';
+    const nomeAtl = id => { const a = estado.atletas.find(x => x.id === id); return a ? a.nome : ''; };
+    const evs = [...(d.eventos || [])].reverse().map(e => `<div class="flex items-center justify-between bg-slate-800/60 rounded-lg px-3 py-1.5 text-xs">
+        <span><strong class="text-amber-400">${esc(e.min)}</strong> &nbsp;⚽ ${e.eq === 'nos' ? `<span class="text-emerald-400 font-semibold">${esc(nomeAtl(e.atl) || 'Golo ' + nome)}</span>` : `<span class="text-slate-300">Golo ${esc(j.adversario)}</span>`} <span class="text-slate-500">(${e.parte}.ª parte)</span></span>
+        <button type="button" onclick="diretoEliminarEvento('${e.id}')" title="Eliminar golo" class="${BTN_LIXO}">${ICONE_LIXO}</button></div>`).join('');
+    ov.innerHTML = `<div class="card rounded-2xl p-5 w-full max-w-xl space-y-4 my-auto">
+        <div class="flex justify-between items-start gap-3">
+            <div><p class="text-[10px] uppercase font-bold text-emerald-400 tracking-wider">${esc(comp)}</p>
+                <p class="text-xs text-slate-400 mt-0.5">${esc(fmtDataHora(j.data))} • ${fora ? 'Fora de casa' : 'Em casa'}</p></div>
+            <button type="button" onclick="fecharDireto()" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+        </div>
+        <div class="text-center space-y-2">
+            <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold ${corEstado}">${d.estado === 'a_jogar' ? '<span class="live-pulse"></span> ' : ''}${ROTULOS_DIRETO[d.estado]}${d.estado !== 'espera' ? ` • ${d.parte}.ª parte` : ''}</span>
+            <div class="grid grid-cols-3 items-center gap-2">
+                <div class="text-sm md:text-base font-bold text-right leading-tight">${esc(casa)}</div>
+                <div class="text-4xl md:text-5xl font-extrabold tracking-wider">${gc} <span class="text-slate-500">-</span> ${gv}</div>
+                <div class="text-sm md:text-base font-bold text-left leading-tight">${esc(vis)}</div>
+            </div>
+            ${d.estado !== 'espera' ? `<div class="text-3xl font-bold text-amber-400"><span id="direto-label">${rel.label}</span> <span id="direto-mmss" class="text-base text-slate-400 font-normal">${rel.mmss}</span></div>
+            <p class="text-[11px] text-slate-500">${d.partes} parte(s) de ${d.minPorParte} min</p>` : ''}
+        </div>
+        ${controlos}
+        ${golos}
+        ${evs ? `<div class="space-y-1"><p class="text-[10px] uppercase font-bold text-slate-400">Golos</p>${evs}</div>` : ''}
+        <div class="flex justify-between items-center pt-1">
+            ${d.estado !== 'espera' ? '<button type="button" onclick="diretoAnular()" class="text-[11px] text-red-400 hover:text-red-300 underline">Anular direto</button>' : '<span></span>'}
+            <button type="button" onclick="fecharDireto()" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg text-xs font-bold">Fechar</button>
+        </div></div>`;
+}
+
+function diretoIniciar() {
+    const j = jogoDoPainel(); if (!j) return;
+    const partes = Math.min(4, Math.max(1, numero($('dir-partes').value) || 2));
+    const min = Math.min(60, Math.max(1, numero($('dir-min').value) || 25));
+    j.direto = { estado: 'a_jogar', partes, minPorParte: min, parte: 1, parteMs: 0, seg: Date.now(), inicio: Date.now(), eventos: [] };
+    guardar(painelDireto.campo); renderTudo(); toast('Jogo iniciado. Os outros utilizadores veem-no em direto.');
+}
+function diretoPausar() {
+    const j = jogoDoPainel(); if (!j || !j.direto) return;
+    const d = j.direto; d.parteMs = msParteDireto(d); d.seg = 0; d.estado = 'pausado';
+    guardar(painelDireto.campo); renderTudo();
+}
+function diretoRetomar() {
+    const j = jogoDoPainel(); if (!j || !j.direto) return;
+    const d = j.direto; d.seg = Date.now(); d.estado = 'a_jogar';
+    guardar(painelDireto.campo); renderTudo();
+}
+function diretoFimParte() {
+    const j = jogoDoPainel(); if (!j || !j.direto) return;
+    const d = j.direto;
+    if (d.parte >= d.partes) { diretoTerminar(); return; }
+    confirmar(`Terminar a ${d.parte}.ª parte?`, () => {
+        d.parteMs = msParteDireto(d); d.seg = 0; d.estado = 'intervalo';
+        guardar(painelDireto.campo); renderTudo();
+    }, { titulo: 'Fim da parte', textoOk: 'Terminar parte', perigo: false });
+}
+function diretoProximaParte() {
+    const j = jogoDoPainel(); if (!j || !j.direto) return;
+    const d = j.direto; d.parte++; d.parteMs = 0; d.seg = Date.now(); d.estado = 'a_jogar';
+    guardar(painelDireto.campo); renderTudo();
+}
+function aplicarResultadoDireto(j) {
+    const d = j.direto, sc = placarDireto(d), g = {};
+    (d.eventos || []).forEach(e => { if (e.t === 'golo' && e.eq === 'nos' && e.atl) g[e.atl] = (g[e.atl] || 0) + 1; });
+    j.resultado = `${sc.n} - ${sc.a}`;
+    j.golos = g;
+}
+function diretoTerminar() {
+    const j = jogoDoPainel(); if (!j || !j.direto) return;
+    const campo = painelDireto.campo;
+    confirmar('Terminar o jogo? O resultado fica guardado automaticamente e a classificação atualiza.', () => {
+        const d = j.direto; d.parteMs = msParteDireto(d); d.seg = 0; d.estado = 'fim';
+        aplicarResultadoDireto(j);
+        guardar(campo); renderTudo(); toast('Jogo terminado: ' + j.resultado);
+    }, { titulo: 'Terminar jogo', textoOk: 'Terminar jogo', perigo: false });
+}
+function diretoGolo(eq) {
+    const j = jogoDoPainel(); if (!j || !j.direto) return;
+    const d = j.direto;
+    if (d.estado !== 'a_jogar' && d.estado !== 'pausado') { toast('O jogo tem de estar a decorrer para registar golos.', 'erro'); return; }
+    const min = relogioDireto(d).label, parte = d.parte;
+    const guardarEvento = atl => {
+        d.eventos.push({ id: uid(), t: 'golo', eq, atl: atl || '', min, parte });
+        guardar(painelDireto.campo); renderTudo();
+    };
+    if (eq === 'adv') { guardarEvento(''); return; }
+    const ov = document.createElement('div');
+    ov.className = 'fixed inset-0 bg-black/70 z-[80] flex items-center justify-center p-4 no-print';
+    ov.innerHTML = `<div class="card rounded-2xl p-5 w-full max-w-sm space-y-3 max-h-[90vh] overflow-y-auto">
+        <h3 class="font-bold text-emerald-400 text-base">Golo aos ${esc(min)} — quem marcou?</h3>
+        <div class="grid grid-cols-2 gap-2">${estado.atletas.filter(a => a.estado !== 'Indisponível').map(a => `<button type="button" data-a="${a.id}" class="py-3 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white text-sm font-semibold">${esc(a.nome)}</button>`).join('')}</div>
+        <div class="flex justify-between pt-1">
+            <button type="button" data-sem class="text-xs text-slate-400 underline">Sem marcador</button>
+            <button type="button" data-c class="px-3 py-2 rounded-lg text-xs bg-slate-700 text-white">Cancelar</button></div></div>`;
+    document.body.appendChild(ov);
+    ov.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { ov.remove(); guardarEvento(b.dataset.a); });
+    ov.querySelector('[data-sem]').onclick = () => { ov.remove(); guardarEvento(''); };
+    ov.querySelector('[data-c]').onclick = () => ov.remove();
+}
+function diretoEliminarEvento(eid) {
+    const j = jogoDoPainel(); if (!j || !j.direto) return;
+    const campo = painelDireto.campo;
+    confirmar('Eliminar este golo?', () => {
+        j.direto.eventos = j.direto.eventos.filter(e => e.id !== eid);
+        if (j.direto.estado === 'fim') aplicarResultadoDireto(j);
+        guardar(campo); renderTudo();
+    });
+}
+function diretoAnular() {
+    const j = jogoDoPainel(); if (!j) return;
+    const campo = painelDireto.campo, fim = j.direto && j.direto.estado === 'fim';
+    confirmar(fim ? 'Anular o direto? Apaga o registo do jogo em direto e o resultado deste jogo.' : 'Anular o direto? Apaga o relógio e os golos registados.', () => {
+        delete j.direto;
+        if (fim) { j.resultado = ''; j.golos = {}; }
+        guardar(campo); renderTudo();
+    }, { titulo: 'Anular direto', textoOk: 'Anular' });
+}
+
+// ---------- Direto nas listas, no dashboard e no menu ----------
+function badgeDireto(campo, j) {
+    const d = j.direto, sc = placarDireto(d);
+    return `<button type="button" onclick="abrirDireto('${campo}','${j.id}')" class="text-left rounded-lg border border-red-500/60 bg-red-900/30 px-2.5 py-1.5 text-xs text-white">
+        <span class="live-pulse"></span> <strong class="text-red-400">EM DIRETO</strong>
+        <span class="text-amber-400 font-bold" data-live="${campo}:${j.id}">${relogioDireto(d).label}</span> • <strong>${sc.n} - ${sc.a}</strong>${d.estado !== 'a_jogar' ? ` <span class="text-amber-400 text-[10px]">${ROTULOS_DIRETO[d.estado]}</span>` : ''}</button>`;
+}
+function jogosEmDireto() {
+    return [...estado.jogosOficiais.map(j => ({ campo: 'jogosOficiais', j })), ...estado.jogosTreino.map(j => ({ campo: 'jogosTreino', j }))].filter(x => estaEmDireto(x.j));
+}
+function renderBannerDireto() {
+    const el = $('dash-direto');
+    const lista = jogosEmDireto();
+    if (el) {
+        el.innerHTML = lista.map(({ campo, j }) => {
+            const d = j.direto, sc = placarDireto(d), nome = estado.definicoes.nome, fora = j.local === 'Fora';
+            const casa = fora ? j.adversario : nome, vis = fora ? nome : j.adversario;
+            const comp = campo === 'jogosOficiais' ? campeonatoNome() : 'Jogo de treino';
+            return `<div onclick="abrirDireto('${campo}','${j.id}')" class="card p-4 rounded-2xl border-2 border-red-500/70 cursor-pointer hover:bg-slate-800 transition">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div><p class="text-[10px] uppercase font-bold text-red-400 tracking-wider"><span class="live-pulse"></span> Em direto • ${esc(comp)} • ${ROTULOS_DIRETO[d.estado]}</p>
+                        <h3 class="text-lg md:text-2xl font-bold mt-1">${esc(casa)} <span class="text-amber-400">${fora ? sc.a : sc.n} - ${fora ? sc.n : sc.a}</span> ${esc(vis)}</h3></div>
+                    <div class="text-3xl font-extrabold text-amber-400" data-live="${campo}:${j.id}">${relogioDireto(d).label}</div>
+                </div></div>`;
+        }).join('');
+    }
+    const of = lista.some(x => x.campo === 'jogosOficiais'), tr = lista.some(x => x.campo === 'jogosTreino');
+    document.querySelectorAll('[data-live-dot="jogos"]').forEach(e => e.classList.toggle('hidden', !of));
+    document.querySelectorAll('[data-live-dot="jogos-treino"]').forEach(e => e.classList.toggle('hidden', !tr));
+}
+function atualizarRelogios() {
+    document.querySelectorAll('[data-live]').forEach(e => {
+        const [campo, id] = e.dataset.live.split(':');
+        const j = (estado[campo] || []).find(x => x.id === id);
+        if (j && j.direto) e.textContent = relogioDireto(j.direto).label;
+    });
+    const j = jogoDoPainel();
+    if (j && j.direto) {
+        const r = relogioDireto(j.direto);
+        const a = $('direto-label'), b = $('direto-mmss');
+        if (a) a.textContent = r.label;
+        if (b) b.textContent = r.mmss;
+    }
+}
+setInterval(atualizarRelogios, 1000);
+
+// ---------- Jogos oficiais / treino (com direto) ----------
+function tabelaJogos(lista, campo, oficial) {
+    const inp = 'bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-emerald-400 font-bold text-center w-24';
+    return [...lista].sort(porData).map(j => {
+        const r = parseRes(j.resultado);
+        const live = estaEmDireto(j);
+        const atrib = golosAtribuidos(j), txt = textoMarcadores(j);
+        let estadoTxt;
+        if (live) estadoTxt = '<span class="text-slate-500">Marcadores registados no direto</span>';
+        else if (!r) estadoTxt = '<span class="text-slate-500">Escreve primeiro o resultado</span>';
+        else if (r.gm === 0) estadoTxt = '<span class="text-slate-500">Sem golos nossos</span>';
+        else estadoTxt = `<span class="${atrib === r.gm ? 'text-emerald-400' : atrib > r.gm ? 'text-red-400' : 'text-amber-400'}">${atrib}/${r.gm} golos atribuídos${atrib > r.gm ? ' (a mais!)' : ''}</span>`;
+        const fim = j.direto && j.direto.estado === 'fim';
+        const resCell = live ? badgeDireto(campo, j)
+            : `<input type="text" value="${esc(r ? j.resultado : '')}" placeholder="Ex: 3 - 1" title="Golos nossos - golos do adversário" onchange="editarJogo('${campo}','${j.id}',this.value)" class="${inp}">
+               <div class="mt-1.5"><button type="button" onclick="abrirDireto('${campo}','${j.id}')" class="text-[11px] rounded border ${fim ? 'border-slate-600 text-slate-300' : 'border-red-500/60 text-red-400 bg-red-900/20'} px-2 py-1">${fim ? '📋 Ver jogo' : '<span class="live-pulse"></span> Pôr em direto'}</button></div>`;
+        return `<tr class="hover:bg-slate-800/50">
+        <td class="p-3 md:p-4" data-l="Data / Hora">${esc(fmtDataHora(j.data))}</td>
+        <td class="p-3 md:p-4 font-semibold" data-l="Adversário">${esc(j.adversario)}</td>
+        ${oficial ? `<td class="p-3 md:p-4 text-center" data-l="Local"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${j.local === 'Fora' ? 'bg-amber-600/30 text-amber-400' : 'bg-emerald-600/30 text-emerald-400'}">${esc(j.local || 'Casa')}</span></td>
+        <td class="p-3 md:p-4 text-center" data-l="Jornada"><select onchange="editarJornadaJogo('${j.id}',this.value)" class="bg-slate-800 border border-slate-700 rounded px-1 py-1 text-xs text-white"><option value="">–</option>${opcoesJornadas(j.jornada)}</select></td>` : ''}
+        <td class="p-3 md:p-4 text-center" data-l="Resultado"><div>${resCell}</div></td>
+        <td class="p-3 md:p-4" data-l="Marcadores"><div><button onclick="abrirMarcadores('${campo}','${j.id}')" class="text-left bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white max-w-[230px]">⚽ ${txt ? esc(txt) : 'Escolher marcadores'}</button>
+            <div class="text-[10px] mt-1">${estadoTxt}</div></div></td>
+        <td class="p-3 md:p-4 text-right acoes"><button onclick="removerJogo('${campo}','${j.id}')" title="Eliminar jogo" class="${BTN_LIXO}">${ICONE_LIXO}</button></td>
+    </tr>`;
+    }).join('');
+}
+
+
+// ============================================================
+//  v7: descarregar PDF (gerado no próprio site, sem bibliotecas)
+// ============================================================
+const _W = {};
+(function () {
+    const reg = ' 278|!278|"355|#556|$556|%889|&667|\'191|(333|)333|*389|+584|,278|-333|.278|/278|:278|;278|<584|=584|>584|?556|@1015|A667|B667|C722|D722|E667|F611|G778|H722|I278|J500|K667|L556|M833|N722|O778|P667|Q778|R722|S667|T611|U722|V667|W944|X667|Y667|Z611|[278|\\278|]278|^469|_556|a556|b556|c500|d556|e556|f278|g556|h556|i222|j222|k500|l222|m833|n556|o556|p556|q556|r333|s500|t278|u556|v500|w722|x500|y500|z500|{334|}334|~584|•350|–556|—1000|’222|‘222|“333|”333|«556|»556';
+    const neg = ' 278|!333|"474|#556|$556|%889|&722|\'238|(333|)333|*389|+584|,278|-333|.278|/278|:333|;333|<584|=584|>584|?611|@975|A722|B722|C722|D722|E667|F611|G778|H722|I278|J556|K722|L611|M833|N722|O778|P667|Q778|R722|S667|T611|U722|V667|W944|X667|Y667|Z611|[333|\\278|]333|a556|b611|c556|d611|e556|f333|g611|h611|i278|j278|k556|l278|m889|n611|o611|p611|q611|r389|s556|t333|u611|v556|w778|x556|y556|z500|{389|}389|~584|•350|–556|—1000|’278|‘278|“500|”500|«556|»556';
+    const monta = s => { const o = {}; s.split('|').forEach(p => { o[p[0]] = +p.slice(1); }); for (let d = 0; d < 10; d++) o[String(d)] = 556; return o; };
+    _W.r = monta(reg); _W.b = monta(neg);
+})();
+const CP1252 = { '€': 0x80, '‚': 0x82, 'ƒ': 0x83, '„': 0x84, '…': 0x85, '†': 0x86, '‡': 0x87, 'ˆ': 0x88, '‰': 0x89, 'Š': 0x8A, '‹': 0x8B, 'Œ': 0x8C, 'Ž': 0x8E,
+    '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '˜': 0x98, '™': 0x99, 'š': 0x9A, '›': 0x9B, 'œ': 0x9C, 'ž': 0x9E, 'Ÿ': 0x9F };
+function pdfLimpa(t) { return String(t == null ? '' : t).replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, '').replace(/\s+/g, ' ').trim(); }
+function pdfHex(t) {
+    let h = '';
+    for (const ch of String(t)) {
+        let c = ch.codePointAt(0);
+        if (CP1252[ch] !== undefined) c = CP1252[ch]; else if (c > 255) c = 0x3F;
+        h += c.toString(16).padStart(2, '0');
+    }
+    return '<' + h + '>';
+}
+function pdfLargura(t, size, bold) {
+    const W = bold ? _W.b : _W.r; let w = 0;
+    for (const ch of String(t)) {
+        let v = W[ch];
+        if (v === undefined) v = W[ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '')];
+        w += v === undefined ? 556 : v;
+    }
+    return w * size / 1000;
+}
+function pdfQuebrar(t, size, bold, maxW) {
+    const linhas = [];
+    String(t == null ? '' : t).split('\n').forEach(par => {
+        let atual = '';
+        pdfLimpa(par).split(' ').forEach(pal => {
+            const teste = atual ? atual + ' ' + pal : pal;
+            if (atual && pdfLargura(teste, size, bold) > maxW) { linhas.push(atual); atual = pal; } else atual = teste;
+        });
+        linhas.push(atual);
+    });
+    return linhas;
+}
+
+class PDF {
+    constructor() { this.W = 595.28; this.H = 841.89; this.M = 34; this.pags = []; this.imgs = []; this.nova(); }
+    nova() { this.c = []; this.pi = []; this.pags.push({ c: this.c, imgs: this.pi }); this.y = this.M; }
+    rgb(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => (v / 255).toFixed(3)).join(' '); }
+    texto(x, y, t, o) {
+        o = o || {}; const size = o.size || 10, bold = !!o.bold;
+        t = pdfLimpa(t); if (!t) return;
+        const larg = pdfLargura(t, size, bold);
+        let xx = x;
+        if (o.align === 'c') xx = x + (o.w - larg) / 2; else if (o.align === 'r') xx = x + o.w - larg;
+        this.c.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${this.rgb(o.cor || '#0f172a')} rg ${xx.toFixed(2)} ${(this.H - y).toFixed(2)} Td ${pdfHex(t)} Tj ET`);
+    }
+    rect(x, y, w, h, o) {
+        o = o || {};
+        let s = '';
+        if (o.fill) s += this.rgb(o.fill) + ' rg ';
+        if (o.stroke) s += this.rgb(o.stroke) + ' RG ' + (o.lw || 0.7) + ' w ';
+        const op = o.fill && o.stroke ? 'B' : o.fill ? 'f' : 'S';
+        this.c.push(`${s}${x.toFixed(2)} ${(this.H - y - h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re ${op}`);
+    }
+    linha(x1, y1, x2, y2, o) {
+        o = o || {};
+        this.c.push(`${this.rgb(o.cor || '#cbd5e1')} RG ${o.lw || 0.7} w ${x1.toFixed(2)} ${(this.H - y1).toFixed(2)} m ${x2.toFixed(2)} ${(this.H - y2).toFixed(2)} l S`);
+    }
+    circulo(cx, cy, r, fill) {
+        const k = 0.5523 * r, X = cx, Y = this.H - cy;
+        this.c.push(`${this.rgb(fill)} rg ${(X + r).toFixed(2)} ${Y.toFixed(2)} m ` +
+            `${(X + r).toFixed(2)} ${(Y + k).toFixed(2)} ${(X + k).toFixed(2)} ${(Y + r).toFixed(2)} ${X.toFixed(2)} ${(Y + r).toFixed(2)} c ` +
+            `${(X - k).toFixed(2)} ${(Y + r).toFixed(2)} ${(X - r).toFixed(2)} ${(Y + k).toFixed(2)} ${(X - r).toFixed(2)} ${Y.toFixed(2)} c ` +
+            `${(X - r).toFixed(2)} ${(Y - k).toFixed(2)} ${(X - k).toFixed(2)} ${(Y - r).toFixed(2)} ${X.toFixed(2)} ${(Y - r).toFixed(2)} c ` +
+            `${(X + k).toFixed(2)} ${(Y - r).toFixed(2)} ${(X + r).toFixed(2)} ${(Y - k).toFixed(2)} ${(X + r).toFixed(2)} ${Y.toFixed(2)} c f`);
+    }
+    imagem(im, x, y, w, h) {
+        let k = this.imgs.indexOf(im);
+        if (k < 0) { this.imgs.push(im); k = this.imgs.length - 1; }
+        if (!this.pi.includes(k)) this.pi.push(k);
+        this.c.push(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${(this.H - y - h).toFixed(2)} cm /Im${k} Do Q`);
+    }
+    garantir(h) { if (this.y + h > this.H - this.M) this.nova(); }
+    bytes() {
+        const enc = s => { const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 255; return a; };
+        const parts = [], off = []; let pos = 0;
+        const put = d => { const a = typeof d === 'string' ? enc(d) : d; parts.push(a); pos += a.length; };
+        const obj = (n, body) => { off[n] = pos; put(`${n} 0 obj\n${body}\nendobj\n`); };
+        put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+        let id = 5;
+        const imgIds = this.imgs.map(() => id++);
+        const pageIds = [], contIds = [];
+        this.pags.forEach(() => { pageIds.push(id++); contIds.push(id++); });
+        obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+        obj(2, `<< /Type /Pages /Kids [${pageIds.map(i => i + ' 0 R').join(' ')}] /Count ${pageIds.length} >>`);
+        obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+        obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+        this.imgs.forEach((im, i) => {
+            off[imgIds[i]] = pos;
+            put(`${imgIds[i]} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bytes.length} >>\nstream\n`);
+            put(im.bytes); put('\nendstream\nendobj\n');
+        });
+        this.pags.forEach((p, i) => {
+            const cs = enc(p.c.join('\n'));
+            obj(pageIds[i], `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${this.W} ${this.H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${p.imgs.map(k => `/Im${k} ${imgIds[k]} 0 R`).join(' ')} >> >> /Contents ${contIds[i]} 0 R >>`);
+            off[contIds[i]] = pos;
+            put(`${contIds[i]} 0 obj\n<< /Length ${cs.length} >>\nstream\n`); put(cs); put('\nendstream\nendobj\n');
+        });
+        const xref = pos;
+        put(`xref\n0 ${id}\n0000000000 65535 f \n`);
+        for (let i = 1; i < id; i++) put(String(off[i]).padStart(10, '0') + ' 00000 n \n');
+        put(`trailer\n<< /Size ${id} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+        const out = new Uint8Array(parts.reduce((s, a) => s + a.length, 0)); let o = 0;
+        parts.forEach(a => { out.set(a, o); o += a.length; });
+        return out;
+    }
+}
+
+async function imagemParaJpeg(url) {
+    if (!url) return null;
+    try {
+        const img = await new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = rej; i.src = url; });
+        const esc_ = Math.min(1, 240 / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * esc_)), h = Math.max(1, Math.round(img.height * esc_));
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+        const b64 = cv.toDataURL('image/jpeg', 0.92).split(',')[1];
+        return { bytes: Uint8Array.from(atob(b64), c => c.charCodeAt(0)), w, h };
+    } catch (e) { return null; }
+}
+function nomeFicheiro(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, ''); }
+
+async function baixarFicheiro(blob, nome) {
+    try {
+        if (window.claude && typeof window.claude.use === 'function') {
+            const dl = await window.claude.use('downloads');
+            if (dl) { await dl.save({ filename: nome, data: blob }); return; }
+        }
+    } catch (e) { if (e && e.code === 'declined') return; }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = nome;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 2000);
+}
+
+// cabeçalho comum (emblema à esquerda, AF Porto e FPF à direita)
+async function pdfCabecalho(pdf, subtitulo) {
+    const d = estado.definicoes, M = pdf.M, W = pdf.W - 2 * M;
+    const [lg, afp, fpf] = await Promise.all([imagemParaJpeg(urlSegura(d.logo)), imagemParaJpeg(urlSegura(d.afporto)), imagemParaJpeg(urlSegura(d.fpf))]);
+    const y0 = pdf.y, H = 54;
+    let xt = M;
+    if (lg) { const k = Math.min(H / lg.h, 90 / lg.w), w = lg.w * k, h = lg.h * k; pdf.imagem(lg, M, y0 + (H - h) / 2, w, h); xt = M + w + 12; }
+    else { pdf.circulo(M + H / 2, y0 + H / 2, H / 2, '#059669'); pdf.texto(M, y0 + H / 2 + 4, 'CDC', { size: 13, bold: true, cor: '#ffffff', align: 'c', w: H }); xt = M + H + 12; }
+    pdf.texto(xt, y0 + 24, (d.nome || '').toUpperCase(), { size: 16, bold: true });
+    pdf.texto(xt, y0 + 41, subtitulo, { size: 9.5, bold: true, cor: '#047857' });
+    let xr = M + W;
+    [fpf, afp].forEach(im => { if (!im) return; const k = Math.min(46 / im.h, 70 / im.w), w = im.w * k, h = im.h * k; xr -= w; pdf.imagem(im, xr, y0 + (H - h) / 2, w, h); xr -= 10; });
+    pdf.linha(M, y0 + H + 8, M + W, y0 + H + 8, { cor: '#047857', lw: 2 });
+    pdf.y = y0 + H + 24;
+}
+function pdfTitulo(pdf, t) {
+    pdf.garantir(40);
+    pdf.texto(pdf.M, pdf.y + 9, t.toUpperCase(), { size: 9, bold: true, cor: '#047857' });
+    pdf.linha(pdf.M, pdf.y + 14, pdf.W - pdf.M, pdf.y + 14, { cor: '#047857', lw: 1.5 });
+    pdf.y += 24;
+}
+
+async function gerarPdfConvocatoria() {
+    const j = jogoSelecionado();
+    if (!j) { toast('Escolhe primeiro um jogo na convocatória.', 'erro'); return null; }
+    const d = estado.definicoes, nome = d.nome, fora = $('cfg-tipojogo').value === 'fora';
+    const dt = parseData(j.data);
+    const pdf = new PDF(), M = pdf.M, W = pdf.W - 2 * M;
+    await pdfCabecalho(pdf, 'Convocatória Oficial • Época 2026/2027');
+
+    const titulo = fora ? `${j.adversario}  vs  ${nome}` : `${nome}  vs  ${j.adversario}`;
+    const tl = pdfQuebrar(titulo, 14, true, W - 28);
+    const quando = dt ? dt.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' às ' + p2(dt.getHours()) + ':' + p2(dt.getMinutes()) : '—';
+    const comp = j.tipo === 'Oficial' ? campeonatoNome() + (j.jornada ? ' • Jornada ' + j.jornada : '') : 'Jogo de treino';
+    const compL = pdfQuebrar(comp, 10, true, W - 28);
+    const hor = listaHorarios();
+    const hh = 14 + tl.length * 18 + 8 + 30 + 8 + 12 + compL.length * 13 + 8 + 12 + hor.length * 14 + 10;
+    pdf.rect(M, pdf.y, W, hh, { fill: '#f1f5f9', stroke: '#cbd5e1' });
+    let y = pdf.y + 14;
+    tl.forEach(l => { pdf.texto(M + 14, y + 10, l, { size: 14, bold: true, cor: '#047857' }); y += 18; });
+    y += 8;
+    pdf.texto(M + 14, y + 7, 'DATA E HORA', { size: 7, bold: true, cor: '#64748b' });
+    pdf.texto(M + 14, y + 20, quando, { size: 10, bold: true });
+    pdf.texto(M + W / 2 + 10, y + 7, 'JOGO', { size: 7, bold: true, cor: '#64748b' });
+    pdf.texto(M + W / 2 + 10, y + 20, fora ? 'Fora de casa' : 'Em casa', { size: 10, bold: true });
+    y += 30 + 8;
+    pdf.texto(M + 14, y + 7, 'COMPETIÇÃO', { size: 7, bold: true, cor: '#64748b' });
+    y += 12;
+    compL.forEach(l => { pdf.texto(M + 14, y + 8, l, { size: 10, bold: true }); y += 13; });
+    y += 8;
+    pdf.texto(M + 14, y + 7, 'HORÁRIOS E LOGÍSTICA', { size: 7, bold: true, cor: '#64748b' });
+    y += 12;
+    hor.forEach(t => { pdf.texto(M + 18, y + 9, '•', { size: 10, bold: true }); pdf.texto(M + 30, y + 9, t, { size: 10, bold: true }); y += 14; });
+    pdf.y += hh + 18;
+
+    // tabela de atletas
+    pdfTitulo(pdf, 'Atletas convocados');
+    const cols = [40, W - 40 - 220, 110, 110];
+    const cab = () => {
+        pdf.rect(M, pdf.y, W, 20, { fill: '#e2e8f0', stroke: '#cbd5e1', lw: 0.6 });
+        let x = M;
+        ['Nº', 'NOME DO JOGADOR', 'ESCALÃO', 'POSIÇÃO'].forEach((t, i) => {
+            if (i === 1) pdf.texto(x + 8, pdf.y + 13, t, { size: 7.5, bold: true, cor: '#334155' });
+            else pdf.texto(x, pdf.y + 13, t, { size: 7.5, bold: true, cor: '#334155', align: 'c', w: cols[i] });
+            x += cols[i];
+        });
+        pdf.y += 20;
+    };
+    cab();
+    const conv = estado.atletas.filter(a => a.estado === 'Disponível' && !convExcluidos.has(a.id));
+    conv.forEach((a, n) => {
+        if (pdf.y + 19 > pdf.H - pdf.M - 20) { pdf.nova(); cab(); }
+        pdf.rect(M, pdf.y, W, 19, { stroke: '#cbd5e1', lw: 0.6 });
+        let x = M;
+        pdf.texto(x, pdf.y + 13, String(n + 1), { size: 9.5, align: 'c', w: cols[0] }); x += cols[0];
+        pdf.texto(x + 8, pdf.y + 13, a.nome, { size: 9.5, bold: true }); x += cols[1];
+        pdf.texto(x, pdf.y + 13, a.escalao, { size: 9.5, align: 'c', w: cols[2] }); x += cols[2];
+        pdf.texto(x, pdf.y + 13, a.posicao, { size: 9.5, align: 'c', w: cols[3] });
+        pdf.y += 19;
+    });
+    if (!conv.length) { pdf.rect(M, pdf.y, W, 19, { stroke: '#cbd5e1', lw: 0.6 }); pdf.texto(M, pdf.y + 13, 'Sem atletas convocados.', { size: 9, align: 'c', w: W }); pdf.y += 19; }
+
+    // rodapé
+    const et = estado.equipaTecnica;
+    const staff = [[0, 'Treinador Principal'], [1, 'Treinador Adjunto'], [3, 'Diretor']].filter(([i]) => et[i] && et[i].nome);
+    const obs = ($('cfg-observacoes').value || '').trim();
+    const obsL = obs ? pdfQuebrar(obs, 9, false, W - 230 - pdfLargura('Observações: ', 9, true)) : [];
+    const alturaRod = Math.max(staff.length * 14, 14 + (obsL.length ? obsL.length * 12 : 0) + 4, 28);
+    pdf.garantir(alturaRod + 40);
+    pdf.y += 14;
+    pdf.linha(M, pdf.y, M + W, pdf.y, { cor: '#cbd5e1' });
+    pdf.y += 8;
+    const yb = pdf.y;
+    pdf.texto(M, yb + 10, 'Equipamento:', { size: 9, bold: true }); pdf.texto(M + pdfLargura('Equipamento: ', 9, true), yb + 10, $('cfg-equipamento').value, { size: 9 });
+    if (obsL.length) {
+        pdf.texto(M, yb + 24, 'Observações:', { size: 9, bold: true });
+        obsL.forEach((l, i) => pdf.texto(M + pdfLargura('Observações: ', 9, true), yb + 24 + i * 12, l, { size: 9 }));
+    }
+    staff.forEach(([i, cargo], k) => {
+        const v = et[i].nome, lw = pdfLargura(v, 9, false), cw = pdfLargura(cargo + ': ', 9, true);
+        pdf.texto(M + W - lw - cw, yb + 10 + k * 14, cargo + ':', { size: 9, bold: true });
+        pdf.texto(M + W - lw, yb + 10 + k * 14, v, { size: 9 });
+    });
+    pdf.y = yb + alturaRod + 8;
+    pdf.texto(M, pdf.y + 8, 'Emitido em ' + fmtData(hojeISO()), { size: 8, cor: '#64748b' });
+    return new Blob([pdf.bytes()], { type: 'application/pdf' });
+}
+
+function dadosRelatorio() {
+    const { ini, fim } = intervaloSemana();
+    const dentro = s => { const d = parseData(s); return d && d >= ini && d < fim; };
+    const jogos = [
+        ...estado.jogosOficiais.map(j => ({ ...j, tipo: 'Oficial' })),
+        ...estado.jogosTreino.map(j => ({ ...j, tipo: 'Treino' }))
+    ].filter(j => dentro(j.data)).sort(porData);
+    const datasTreino = Object.keys(estado.sessoesTreino).filter(dentro).sort();
+    const sessoes = datasTreino.map(dd => {
+        const s = estado.sessoesTreino[dd]; let p = 0, a = 0, jst = 0;
+        estado.atletas.forEach(x => { if (s[x.id] === 'P') p++; else if (s[x.id] === 'A') a++; else if (s[x.id] === 'J') jst++; });
+        const t = p + a + jst;
+        return { data: dd, p, a, j: jst, pct: t ? Math.round(100 * p / t) : 0 };
+    });
+    const faltas = estado.atletas.map(a => ({ nome: a.nome, n: datasTreino.filter(dd => estado.sessoesTreino[dd][a.id] === 'A').length })).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
+    const indisp = estado.atletas.filter(a => a.estado === 'Indisponível');
+    const apos = lista => lista.filter(j => { const d = parseData(j.data); return d && d >= fim; }).sort(porData)[0];
+    return { ini, fim, chave: isoLocal(ini), jogos, sessoes, faltas, indisp, ass: assiduidadeMedia(datasTreino),
+        proxOf: apos(estado.jogosOficiais), proxTr: apos(estado.jogosTreino), nota: (estado.notasSemanais || {})[isoLocal(ini)] || '' };
+}
+
+async function gerarPdfRelatorio() {
+    const D = dadosRelatorio(), d = estado.definicoes, et = estado.equipaTecnica;
+    const pdf = new PDF(), M = pdf.M, W = pdf.W - 2 * M;
+    const periodo = `${fmtData(D.chave)} a ${fmtData(isoLocal(D.fim))}`;
+    await pdfCabecalho(pdf, `Relatório Semanal • ${periodo}`);
+
+    // indicadores
+    const kp = [[D.jogos.length, 'jogo(s)'], [D.sessoes.length, 'treino(s)'], [D.ass === null ? '—' : D.ass + '%', 'assiduidade'], [D.indisp.length, 'indisponível(eis)']];
+    const kw = (W - 3 * 8) / 4;
+    kp.forEach(([v, l], i) => {
+        const x = M + i * (kw + 8);
+        pdf.rect(x, pdf.y, kw, 46, { fill: '#f1f5f9', stroke: '#cbd5e1' });
+        pdf.texto(x, pdf.y + 22, String(v), { size: 17, bold: true, cor: '#047857', align: 'c', w: kw });
+        pdf.texto(x, pdf.y + 37, l.toUpperCase(), { size: 6.5, bold: true, cor: '#64748b', align: 'c', w: kw });
+    });
+    pdf.y += 60;
+
+    // jogos
+    pdfTitulo(pdf, 'Jogos da semana');
+    const cj = [78, 150, 78, W - 306];
+    const cabJ = () => {
+        pdf.rect(M, pdf.y, W, 20, { fill: '#e2e8f0', stroke: '#cbd5e1', lw: 0.6 });
+        let x = M;
+        ['DATA', 'ADVERSÁRIO', 'RESULTADO', 'MARCADORES'].forEach((t, i) => {
+            pdf.texto(x + (i === 2 ? 0 : 6), pdf.y + 13, t, { size: 7, bold: true, cor: '#334155', align: i === 2 ? 'c' : 'l', w: cj[i] }); x += cj[i];
+        });
+        pdf.y += 20;
+    };
+    cabJ();
+    if (!D.jogos.length) { pdf.rect(M, pdf.y, W, 20, { stroke: '#cbd5e1', lw: 0.6 }); pdf.texto(M, pdf.y + 13, 'Sem jogos nesta semana.', { size: 8.5, cor: '#475569', align: 'c', w: W }); pdf.y += 20; }
+    D.jogos.forEach(j => {
+        const r = parseRes(j.resultado);
+        const adv = pdfQuebrar(j.adversario, 9, true, cj[1] - 12);
+        const sub = `${j.tipo} • ${j.local || 'Casa'}${j.tipo === 'Oficial' && j.jornada ? ' • Jornada ' + j.jornada : ''}`;
+        const marc = pdfQuebrar(textoMarcadores(j) || '—', 8.5, false, cj[3] - 12);
+        const h = Math.max(adv.length * 11 + 12 + 6, marc.length * 11 + 8, 24);
+        if (pdf.y + h > pdf.H - pdf.M) { pdf.nova(); cabJ(); }
+        pdf.rect(M, pdf.y, W, h, { stroke: '#cbd5e1', lw: 0.6 });
+        let x = M;
+        pdf.texto(x + 6, pdf.y + 14, fmtDataHora(j.data), { size: 8.5 }); x += cj[0];
+        adv.forEach((l, i) => pdf.texto(x + 6, pdf.y + 14 + i * 11, l, { size: 9, bold: true }));
+        pdf.texto(x + 6, pdf.y + 14 + adv.length * 11, sub, { size: 7.5, cor: '#475569' }); x += cj[1];
+        if (r) {
+            const c = r.gm > r.gs ? ['#16a34a', 'V'] : r.gm < r.gs ? ['#dc2626', 'D'] : ['#d97706', 'E'];
+            const tw = pdfLargura(j.resultado, 9, false), bx = x + (cj[2] - (16 + 6 + tw)) / 2;
+            pdf.rect(bx, pdf.y + 5, 16, 13, { fill: c[0] });
+            pdf.texto(bx, pdf.y + 14.5, c[1], { size: 8, bold: true, cor: '#ffffff', align: 'c', w: 16 });
+            pdf.texto(bx + 22, pdf.y + 14.5, j.resultado, { size: 9 });
+        } else pdf.texto(x, pdf.y + 14, 'por jogar', { size: 8, cor: '#475569', align: 'c', w: cj[2] });
+        x += cj[2];
+        marc.forEach((l, i) => pdf.texto(x + 6, pdf.y + 14 + i * 11, l, { size: 8.5 }));
+        pdf.y += h;
+    });
+    pdf.y += 8;
+
+    // treinos
+    pdfTitulo(pdf, 'Treinos e assiduidade');
+    const ct = [W - 4 * 78, 78, 78, 78, 78];
+    const cabT = () => {
+        pdf.rect(M, pdf.y, W, 20, { fill: '#e2e8f0', stroke: '#cbd5e1', lw: 0.6 });
+        let x = M;
+        ['DATA', 'PRESENTES', 'FALTAS', 'JUSTIFICADAS', 'ASSIDUIDADE'].forEach((t, i) => {
+            pdf.texto(x + (i === 0 ? 6 : 0), pdf.y + 13, t, { size: 7, bold: true, cor: '#334155', align: i === 0 ? 'l' : 'c', w: ct[i] }); x += ct[i];
+        });
+        pdf.y += 20;
+    };
+    cabT();
+    if (!D.sessoes.length) { pdf.rect(M, pdf.y, W, 20, { stroke: '#cbd5e1', lw: 0.6 }); pdf.texto(M, pdf.y + 13, 'Sem treinos registados nesta semana.', { size: 8.5, cor: '#475569', align: 'c', w: W }); pdf.y += 20; }
+    D.sessoes.forEach(s => {
+        if (pdf.y + 20 > pdf.H - pdf.M) { pdf.nova(); cabT(); }
+        pdf.rect(M, pdf.y, W, 20, { stroke: '#cbd5e1', lw: 0.6 });
+        let x = M;
+        pdf.texto(x + 6, pdf.y + 13.5, fmtData(s.data), { size: 9 }); x += ct[0];
+        [String(s.p), String(s.a), String(s.j), s.pct + '%'].forEach((v, i) => { pdf.texto(x, pdf.y + 13.5, v, { size: 9, bold: i === 3, align: 'c', w: ct[i + 1] }); x += ct[i + 1]; });
+        pdf.y += 20;
+    });
+    pdf.y += 10;
+
+    // linhas de texto
+    const par = (rot, val) => {
+        const ls = pdfQuebrar(val, 9, false, W - pdfLargura(rot + ' ', 9, true));
+        pdf.garantir(ls.length * 12 + 4);
+        pdf.texto(M, pdf.y + 9, rot, { size: 9, bold: true });
+        ls.forEach((l, i) => pdf.texto(M + pdfLargura(rot + ' ', 9, true), pdf.y + 9 + i * 12, l, { size: 9 }));
+        pdf.y += ls.length * 12 + 3;
+    };
+    par('Atletas com faltas:', D.faltas.length ? D.faltas.map(f => `${f.nome} (${f.n})`).join(', ') : 'nenhum');
+    par('Indisponíveis:', D.indisp.length ? D.indisp.map(a => a.nome).join(', ') : 'nenhum atleta indisponível');
+    par('Próximo jogo oficial:', D.proxOf ? `${fmtDataHora(D.proxOf.data)} – ${D.proxOf.adversario} (${D.proxOf.local || 'Casa'})` : 'ainda não agendado');
+    if (D.proxTr) par('Próximo jogo de treino:', `${fmtDataHora(D.proxTr.data)} – ${D.proxTr.adversario} (${D.proxTr.local || 'Casa'})`);
+    pdf.y += 8;
+
+    // observações
+    pdfTitulo(pdf, 'Observações da equipa técnica');
+    const nl = pdfQuebrar(D.nota || '—', 10, false, W);
+    nl.forEach(l => { pdf.garantir(14); pdf.texto(M, pdf.y + 10, l, { size: 10 }); pdf.y += 14; });
+
+    // rodapé
+    pdf.garantir(50);
+    pdf.y += 14;
+    pdf.linha(M, pdf.y, M + W, pdf.y, { cor: '#cbd5e1' });
+    pdf.y += 14;
+    const nomes = [0, 1, 3].map(i => et[i] && et[i].nome).filter(Boolean);
+    nomes.forEach((n, i) => pdf.texto(M + i * (W / 4), pdf.y, n, { size: 9 }));
+    pdf.texto(M, pdf.y, 'Emitido em ' + fmtData(hojeISO()), { size: 8, cor: '#64748b', align: 'r', w: W });
+    return new Blob([pdf.bytes()], { type: 'application/pdf' });
+}
+
+async function descarregarConvocatoria() {
+    try {
+        const j = jogoSelecionado();
+        const blob = await gerarPdfConvocatoria();
+        if (!blob) return;
+        const dt = j && parseData(j.data);
+        await baixarFicheiro(blob, `Convocatoria_${nomeFicheiro(estado.definicoes.nome)}_vs_${nomeFicheiro(j.adversario)}${dt ? '_' + isoLocal(dt) : ''}.pdf`);
+    } catch (e) { console.error(e); toast('Não foi possível gerar o PDF.', 'erro'); }
+}
+async function descarregarRelatorio() {
+    try {
+        const D = dadosRelatorio();
+        const blob = await gerarPdfRelatorio();
+        await baixarFicheiro(blob, `Relatorio_Semanal_${D.chave}_a_${isoLocal(D.fim)}.pdf`);
+    } catch (e) { console.error(e); toast('Não foi possível gerar o PDF.', 'erro'); }
+}
+
+function guardarObsConvocatoria() {
+    estado.convObs = ($('cfg-observacoes').value || '').trim();
+    guardar('convObs');
+}
+// Estado inicial da interface
+mudarTab('dashboard');
+
+    </script>
+</body>
+</html>
